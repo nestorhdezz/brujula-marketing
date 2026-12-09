@@ -1,0 +1,100 @@
+id,plataforma,fecha_estancia,tipo_de_viaje,pais,puntuacion,comentario,comida,personal,limpieza,habitacion,piscina,ubicacion,animacion,instalaciones,precio
+1,TripAdvisor,2026-10,Familia,No indicado,2,"Buena ubicación, pero piscinas sucias, cambio de toallas limitado, comida mediocre, piscina fría y caja fuerte de pago.",-1,0,0,0,-1,1,0,0,-1
+2,TripAdvisor,2026-11,Amigos,Italia,4,"Habitaciones excelentes, servicio muy bueno y buena insonorización. Limpieza y ubicación normales. Critica el programa de fidelidad.",0,1,0,1,0,0,0,0,0
+3,TripAdvisor,2026-09,Pareja,No indicado,4,"Tumbonas muy buenas, comida variada y personal amable. Critica la limpieza de la zona de piscinas, un suelo roto y la caja fuerte de pago.",1,1,0,0,0,0,0,-1,-1
+4,TripAdvisor,2026-09,Familia,No indicado,3,"Habitación espaciosa, pero baño sin cortina y ducha rota. No permitieron la salida tardía y la comida fue irregular.",-1,0,0,0,0,0,0,-1,0
+5,TripAdvisor,2026-11,Familia,Reino Unido,2,"Personal excelente y gimnasio nuevo. Critica la comida tibia y de baja calidad, las habitaciones anticuadas y la distancia a la playa.",-1,1,0,-1,0,-1,0,0,0
+6,TripAdvisor,2026-10,Pareja,No indicado,3,Habitaciones amplias y limpias. Problemas con el ajo y la cebolla en la comida. La playa está a 20 minutos a pie.,-1,0,1,1,0,-1,0,0,0
+7,TripAdvisor,2026-10,Familia,No indicado,4,"Habitación cómoda, buena ubicación y buena comida. Problemas con el suelo de la piscina familiar y con la ducha el día de salida.",1,0,0,1,-1,1,0,0,0
+8,TripAdvisor,2026-10,Familia,Reino Unido,5,"Hotel limpio y moderno, personal amable, habitaciones espaciosas, buen ambiente en la piscina y buen spa.",0,1,1,1,1,0,0,1,0
+9,TripAdvisor,2026-10,Pareja,Reino Unido,4,"Hotel bien mantenido, buena comida y buena ubicación con autobús gratuito. Critica el ruido de las puertas de las habitaciones.",1,0,0,-1,0,1,0,1,0
+10,TripAdvisor,2026-10,Pareja,No indicado,2,Problemas con las toallas de piscina por un horario de recogida que no se comunicó. Critica el trato en recepción.,0,-1,0,0,-1,0,0,0,0
+11,TripAdvisor,2026-08,Familia,Reino Unido,5,"Buena comida y bebida del todo incluido, limpieza, habitaciones cómodas y buena recepción. El entretenimiento nocturno es corto y faltan asientos en el bar.",1,1,1,1,0,0,-1,0,0
+12,TripAdvisor,2026-10,Pareja,No indicado,3,"Hotel desgastado que necesita reforma y comida repetitiva. Personal amable, buena ubicación y autobús. Tumbonas reservadas con toallas.",-1,1,0,0,-1,1,0,-1,0
+13,TripAdvisor,2026-08,Familia,Reino Unido,5,"Piscina superior tranquila, comida variada, personal, limpieza diaria, autobús y entretenimiento nocturno con concursos y música en vivo.",1,1,1,0,1,1,1,0,0
+14,TripAdvisor,2026-10,Familia,Reino Unido,3,"Critica el suelo levantado de la piscina superior y los baños sucios junto al restaurante. Valora el personal, la comida, el bus a la playa y el gimnasio.",1,1,-1,0,-1,1,0,0,0
+15,TripAdvisor,2026-08,Familia,Reino Unido,4,"Ruido por paredes finas, comida repetitiva y piscina superior deteriorada. Valora el autobús, las habitaciones espaciosas y el personal. Falta sitio para sentarse por la noche.",-1,1,0,0,-1,1,0,-1,0
+16,TripAdvisor,2026-07,Familia,No indicado,1,"Poca animación, comida sin sal, mala limpieza de la habitación, no reponen el agua y toallas de piscina limitadas. Sin salida tardía.",-1,0,-1,0,-1,0,-1,0,0
+17,TripAdvisor,2026-09,Familia,No indicado,1,Le cobraron una botella de agua en todo incluido. Dice que no volverá.,0,0,0,0,0,0,0,0,-1
+18,TripAdvisor,2026-09,Familia,España,4,"Recepción amable, buen buffet y buen bar. Critica el mantenimiento (humedades, ventanas sucias, piscinas deterioradas), la calidad de la comida y los colchones.",0,1,-1,-1,-1,0,0,-1,0
+19,TripAdvisor,2026-09,Pareja,No indicado,1,"Suite sin reformar con baldosas sueltas y enchufes flojos, y fallos de servicio. Salva el desayuno y al conductor del autobús.",0,0,0,-1,0,0,0,-1,0
+20,TripAdvisor,2026-10,Pareja,No indicado,3,"Aire acondicionado débil, hormigas, toallas poco limpias y check-in lento. Personal amable. Poca variedad de comida vegetariana.",-1,1,-1,-1,0,0,0,0,0
+21,TripAdvisor,2026-09,Familia,Países Bajos,5,"Encantados con las instalaciones, la piscina, la comida, las actividades y el autobús gratuito. Habitación amplia.",1,0,0,1,1,1,1,1,0
+22,TripAdvisor,2026-05,Pareja,No indicado,4,"Check-in rápido, habitación impecable y autobús. En media pensión solo había agua gratis, los pasillos están envejecidos y no les gustó la zona.",0,1,1,1,0,-1,0,-1,-1
+23,TripAdvisor,2026-07,Pareja,No indicado,4,"Habitación espaciosa, buena comida, personal amable y detalle de cumpleaños. Recepción poco amable con la salida tardía.",1,0,0,1,0,0,0,0,0
+24,TripAdvisor,2026-07,No indicado,Reino Unido,4,"Buena relación calidad-precio, limpieza y servicio. Pide coherencia en bebidas y cargos de caja fuerte.",0,1,1,0,0,0,0,0,1
+25,TripAdvisor,2026-08,Familia,No indicado,1,"Cucarachas, piscina deteriorada, comida insuficiente, mal mantenimiento y socorristas irregulares. Salva las actividades de día y la fiesta blanca.",-1,-1,-1,0,-1,0,1,-1,0
+26,TripAdvisor,2026-06,Familia,Reino Unido,4,"Habitaciones modernas y limpias y buena atención a la intolerancia al gluten. Poca animación, un único bar pequeño y servicios saturados con el hotel lleno.",1,0,1,1,0,0,-1,-1,0
+27,TripAdvisor,2026-10,Familia,No indicado,3,"Habitación amplia y comida variada. Piscina superior peligrosa, descuidos en la limpieza, hormigas y moscas, falta de personal y comida poco caliente.",0,-1,-1,1,-1,0,0,0,0
+28,TripAdvisor,2026-07,Pareja,Francia,5,"Buen recibimiento, personal atento, comida variada y deliciosa y excursiones bien organizadas.",1,1,0,0,0,0,1,0,0
+29,TripAdvisor,2026-06,No indicado,No indicado,2,"Habitaciones cómodas y limpias, pero piscina principal masificada, una piscina rota y comida muy repetitiva.",-1,0,1,1,-1,0,0,0,0
+30,TripAdvisor,2026-08,Pareja,No indicado,3,Buena atención al llegar. El edificio para adultos es antiguo y el buffet está por debajo de otros Barceló.,-1,1,0,0,0,0,0,-1,0
+31,TripAdvisor,2026-04,No indicado,No indicado,5,"Personal de recepción y restaurante, comida variada y piscina limpia. La nevera no estaba limpia y la basura se cambiaba poco.",1,1,-1,0,1,0,0,0,0
+32,TripAdvisor,2026-10,No indicado,Reino Unido,5,"Habitación espaciosa y cómoda, hotel muy limpio, personal amable y autobús gratuito a la playa.",0,1,1,1,0,1,0,0,0
+33,TripAdvisor,2026-07,Familia,No indicado,4,"Personal, limpieza y ubicación. En la segunda estancia redujeron el cambio de toallas y cobraron por cambiar la cena por el almuerzo.",0,1,1,0,0,1,0,0,-1
+34,TripAdvisor,2026-08,Pareja,España,3,"Habitaciones correctas, personal amable e instalaciones cómodas. Comida de poca calidad y variedad, horarios limitados y espectáculos flojos.",-1,1,0,0,0,0,-1,1,0
+35,TripAdvisor,2026-09,Pareja,No indicado,5,"Hotel tranquilo, piscina junto al bar, buffet variado y personal muy atento.",1,1,0,0,1,0,0,0,0
+36,TripAdvisor,2026-03,Pareja,Reino Unido,4,"Habitación cómoda, limpieza, buenos bares y buena comida. Piscina fría y deteriorada, bar sin calefacción y entretenimiento deficiente.",1,0,1,1,-1,0,-1,0,0
+37,TripAdvisor,2026-06,Familia,Reino Unido,5,"Recepción muy atenta con un equipaje perdido, buen desayuno, camas cómodas, toallas de piscina y personal amable.",1,1,0,1,1,0,0,0,0
+38,TripAdvisor,2026-04,Amigos,Reino Unido,4,"Personal excelente, piscina climatizada y jardines limpios. Comida mejorable, moscas en los embutidos y poca música.",-1,1,1,0,1,0,-1,0,0
+39,TripAdvisor,2026-08,Familia,No indicado,1,"Habitación oscura y con mal olor, comida repetitiva y actividades infantiles canceladas.",-1,0,0,-1,0,0,-1,0,0
+40,TripAdvisor,2026-06,Amigos,España,5,"Check-in excelente, cambio de habitación rápido, buen entretenimiento y buffet variado. Cucarachas en la habitación y otras zonas.",1,1,-1,0,0,0,1,0,0
+41,TripAdvisor,2026-05,Pareja,Países Bajos,4,Personal amable y habitaciones limpias. Menos variedad y calidad en la comida que otros años.,-1,1,1,0,0,0,0,0,0
+42,TripAdvisor,2026-09,Familia,No indicado,5,"Habitación muy amplia, limpieza impecable y dos piscinas con actividades. Algo lejos de la playa, con bus gratuito.",0,0,1,1,1,0,1,0,0
+43,TripAdvisor,2026-09,Amigos,Reino Unido,3,"Buena llegada, bar y camas cómodas. Aire acondicionado malo, poca presión en la ducha, funda sucia y desayuno básico.",-1,1,-1,0,0,0,0,-1,0
+44,TripAdvisor,2026-08,Pareja,No indicado,1,"Instalaciones deterioradas, animación pobre, poca variedad de comida, bebidas de pago y piscinas llenas.",-1,0,0,0,-1,0,-1,-1,-1
+45,TripAdvisor,2026-08,Pareja,No indicado,2,"Comida de menos calidad y repetitiva, buffet mal repuesto y desayuno pobre.",-1,0,0,0,0,0,0,0,0
+46,TripAdvisor,2026-07,Pareja,No indicado,3,"Buena insonorización, buen baño, personal amable y traslados gratis. Puertas, piscina superior y escalera en mal estado.",0,1,0,1,-1,1,0,-1,0
+47,TripAdvisor,2026-07,Familia,No indicado,2,"Personal muy amable. Comida repetitiva, entretenimiento aburrido, hotel antiguo y cucarachas en la entrada.",-1,1,-1,0,0,0,-1,-1,0
+48,TripAdvisor,2026-09,Familia,Reino Unido,5,"Hotel muy limpio, habitaciones bien atendidas, buena comida y personal muy amable.",1,1,1,1,0,0,0,0,0
+49,TripAdvisor,2026-08,Familia,No indicado,3,"Limpieza y buena animación. Normas de piscina cambiantes, buffet poco variado, piscina deteriorada, aire acondicionado débil y trato irregular en el bar.",-1,-1,1,-1,-1,0,1,-1,0
+50,TripAdvisor,2026-07,Familia,No indicado,3,"Comida monótona, poca animación y paredes muy finas.",-1,0,0,-1,0,0,-1,0,0
+51,TripAdvisor,2026-06,No indicado,Reino Unido,4,"Hotel bonito y limpio y personal amable. Cobro del agua extra, poca animación y comida fría y repetitiva.",-1,1,1,0,0,0,-1,0,-1
+52,TripAdvisor,2026-03,Pareja,Reino Unido,4,"Personal profesional, habitación limpia y espaciosa y autobús a la playa. Comida a veces tibia y bar interior estrecho.",0,1,1,1,0,0,0,0,0
+53,TripAdvisor,2026-10,Pareja,No indicado,2,"Hotel viejo y sucio, insectos en la comida, ducha sin presión, puerta rota y mala relación calidad-precio.",-1,0,-1,-1,0,0,0,-1,-1
+54,TripAdvisor,2026-09,Familia,Reino Unido,4,"Limpio, habitaciones cómodas y animación nocturna. Cenas frías, pasillos desgastados y suelo de la piscina deteriorado.",-1,0,1,1,-1,0,1,-1,0
+55,TripAdvisor,2026-08,Familia,Reino Unido,5,"Habitaciones amplias y limpias, buen aire acondicionado, buen buffet y muchas tumbonas. La zona de alrededor está descuidada.",1,0,1,1,1,-1,0,0,0
+56,TripAdvisor,2026-08,No indicado,Irlanda,3,"Habitaciones limpias. Comida repetitiva, personal del desayuno maleducado y zona de piscina poco limpia.",-1,-1,0,1,-1,0,0,0,0
+57,TripAdvisor,2026-03,Pareja,No indicado,4,Habitación grande y limpia y buena atención a una persona celíaca. Animación muy pobre y comida monótona tras una semana.,0,0,1,1,0,0,-1,0,0
+58,TripAdvisor,2026-04,Familia,No indicado,2,"Day pass decepcionante: accesos difíciles, horarios de comida, pocas hamacas, zona infantil deteriorada y precio alto. Personal amable.",-1,1,0,0,-1,0,0,-1,-1
+59,TripAdvisor,2026-02,Pareja,Rumanía,4,"Hotel limpio y bien mantenido, habitación grande, buffet variado, personal amable y buena relación calidad-precio. Piscinas llenas y ubicación floja.",1,1,1,1,-1,-1,0,1,1
+60,TripAdvisor,2026-07,Familia,Marruecos,3,"Piscina peligrosa, buffet repetitivo, mala animación y estado general del hotel. Destaca la ubicación.",-1,0,0,0,-1,1,-1,-1,0
+61,TripAdvisor,2026-05,Pareja,No indicado,5,"Personal atento, habitaciones espaciosas y buena comida y bebida.",1,1,0,1,0,0,0,0,0
+62,TripAdvisor,2025-12,Solo,Alemania,4,"Limpieza, piscinas templadas, buena comida y personal. Ducha estrecha y comedor masificado.",1,1,1,0,1,0,0,1,0
+63,TripAdvisor,2026-10,Pareja,No indicado,4,"Habitación amplia, personal amable y buena ubicación con autobús gratuito.",0,1,0,1,0,1,0,0,0
+64,TripAdvisor,2026-05,No indicado,Reino Unido,5,"Personal, presentación del hotel, autobuses gratuitos a la playa y muchas hamacas.",0,1,0,0,1,1,0,1,0
+65,TripAdvisor,2026-04,Familia,Reino Unido,2,"Comida fría y limitada, bar lento y cócteles de pago. Salva las habitaciones, la piscina templada y el check-in.",-1,0,0,1,1,0,0,0,-1
+66,TripAdvisor,2025-12,No indicado,No indicado,4,"Servicio, limpieza y buena comida. Ruido por las puertas, espectáculos muy altos y ubicación mejorable.",1,1,1,-1,0,-1,-1,0,1
+67,TripAdvisor,2026-07,Familia,España,5,"Todo incluido, buffet temático, habitación con vistas y limpieza. Ocio nocturno para adultos escaso.",1,0,1,0,0,0,-1,0,0
+68,TripAdvisor,2026-07,Familia,España,5,"Decoración, tranquilidad, piscinas por edades, buffet variado y personal atento.",1,1,0,0,1,0,0,1,0
+69,TripAdvisor,2025-12,Pareja,Reino Unido,4,"Ubicación cerca del Yumbo, habitación limpia y amplia, hamacas y personal. La comida llegaba poco caliente.",-1,1,1,1,1,1,0,0,0
+70,TripAdvisor,2026-07,Familia,No indicado,1,"Day pass decepcionante: piscina deteriorada, cucarachas, publicidad engañosa, horarios de comida y comida mala.",-1,0,-1,0,-1,0,0,0,-1
+71,TripAdvisor,2026-04,Pareja,No indicado,5,"Comida variada, limpieza constante, personal amable y habitación con patio.",1,1,1,1,0,0,0,0,0
+72,TripAdvisor,2026-03,Solo,Reino Unido,2,"Zonas comunes y habitación envejecidas, olor a humedad, limpieza irregular y personal lento. Caro para lo que ofrece.",0,0,-1,-1,0,0,0,-1,-1
+73,TripAdvisor,2025-03,Familia,No indicado,5,"Cliente desde hace más de veinte años: instalaciones renovadas, habitaciones amplias, piscinas, personal cercano y bus gratuito.",0,1,0,1,1,1,0,1,0
+74,TripAdvisor,2026-08,Familia,No indicado,1,"Mantenimiento deficiente, piscina dañada, cucarachas, poca limpieza, personal desmotivado, poca animación y buffet repetitivo.",-1,-1,-1,0,-1,0,-1,-1,0
+75,TripAdvisor,2026-02,Pareja,Reino Unido,5,"Personal excelente, habitación moderna y limpia y comida de calidad. Animación floja fuera de temporada.",1,1,1,1,0,1,-1,0,1
+76,TripAdvisor,2025-12,Familia,España,5,"Recepción atenta, habitaciones amplias, comida variada con cocina en vivo, buena animación y personal amable.",1,1,0,1,0,0,1,0,0
+77,TripAdvisor,2026-09,Familia,No indicado,5,"Buena ubicación, habitaciones limpias, personal amable, comidas variadas y piscinas atractivas.",1,1,1,1,1,1,0,0,0
+78,TripAdvisor,2026-07,Familia,No indicado,5,"Hotel bien mantenido, piscinas suficientes, camareros amables y habitaciones espaciosas. Lejos de la playa, pero con bus.",0,1,0,1,1,0,0,1,0
+79,TripAdvisor,2026-04,Familia,No indicado,3,"Lejos de la playa. El buffet fue lo mejor, pero cobraron la comida del último día pese al todo incluido.",1,0,0,0,0,-1,0,0,-1
+80,TripAdvisor,2026-08,Familia,No indicado,5,"Habitaciones espaciosas, piscina tranquila, desayuno excelente y personal amable.",1,1,0,1,1,0,0,0,0
+81,TripAdvisor,2026-05,Pareja,No indicado,5,"Personal muy atento, habitaciones limpias y desayuno variado. Pide más variedad en las cenas.",1,1,1,1,0,0,0,0,0
+82,TripAdvisor,2026-02,No indicado,No indicado,5,"Piscinas bien cuidadas. Check-in estricto, cobro de 30 € por las pulseras y pocas opciones en la cena.",-1,0,0,0,1,0,0,0,-1
+83,TripAdvisor,2026-07,Familia,No indicado,5,"Hotel impecable, habitaciones cómodas, silencio, buen bar, comida y animación. Algo alejado de la playa.",1,0,1,1,0,0,1,0,0
+84,TripAdvisor,2026-10,Pareja,No indicado,5,Hotel limpio y cuidado y personal atento.,0,1,1,0,0,0,0,1,0
+85,TripAdvisor,2026-08,Amigos,No indicado,2,"Cucarachas en la piscina, el bar y el snack. Buffet escaso y malos colchones.",-1,0,-1,-1,0,0,0,0,0
+86,TripAdvisor,2026-05,Pareja,Reino Unido,5,"Personal amable, habitaciones limpias, buenas comidas, música en vivo y buena animación.",1,1,1,1,0,0,1,0,0
+87,TripAdvisor,2026-04,No indicado,España,4,Buen desayuno y cena y piscinas limpias. En media pensión solo dan agua en la cena.,1,0,0,0,1,0,0,0,-1
+88,TripAdvisor,2026-03,Amigos,Reino Unido,4,"Buena ubicación, comidas, spa y recepción. Gimnasio averiado, polvo, piscina poco segura, ruido y caja fuerte de pago.",1,1,-1,-1,-1,1,0,-1,-1
+89,TripAdvisor,2026-08,Familia,No indicado,5,"Estancia tranquila, desayuno variado y piscina ideal para descansar.",1,0,0,0,1,0,0,0,0
+90,TripAdvisor,2026-07,Familia,No indicado,5,"Personal atento, habitaciones amplias y buffet variado y delicioso.",1,1,0,1,0,0,0,0,0
+91,TripAdvisor,2026-05,Pareja,Francia,4,"Recepción descortés (lo resolvió el gerente), buena comida, habitación anticuada, poca animación y cobro por quedarse tras el check-out.",1,0,0,-1,0,0,-1,0,-1
+92,TripAdvisor,2026-08,Familia,Reino Unido,2,"El hotel ha empeorado: cena pobre, normas estrictas en las tumbonas y el socorrista prohibió un flotador.",-1,-1,0,0,-1,0,0,0,0
+93,TripAdvisor,2026-03,Pareja,Reino Unido,3,"Habitaciones anticuadas, servicio tenso, bebidas cobradas en el comedor y recepción que lo remite todo a un QR.",0,-1,0,-1,0,-1,0,0,-1
+94,TripAdvisor,2025-11,No indicado,No indicado,3,"Instalaciones envejecidas, piscinas pequeñas y frías y comida tibia. Personal amable.",-1,1,0,0,-1,0,0,-1,0
+95,TripAdvisor,2026-02,Amigos,Reino Unido,5,"Buena ubicación, personal amable, comida excelente y habitación limpia.",1,1,1,1,0,1,0,0,0
+96,TripAdvisor,2026-02,Pareja,Reino Unido,3,En la zona Royal falta un bar nocturno y la comida llega tibia. Tardes tranquilas en la piscina.,-1,0,0,0,1,0,0,-1,0
+97,TripAdvisor,2026-06,Familia,No indicado,5,Personal muy amable y hotel limpio.,0,1,1,0,0,0,0,0,0
+98,TripAdvisor,2026-07,Familia,España,5,"Muy buena animación, restaurante y bar excelentes y buena limpieza.",1,0,1,0,0,0,1,0,0
+99,TripAdvisor,2026-03,Pareja,Bélgica,5,"Buena acogida y servicio. Comida no muy caliente, piscina pequeña con tumbonas juntas, ubicación céntrica y habitaciones limpias.",0,1,1,0,-1,1,0,0,0
