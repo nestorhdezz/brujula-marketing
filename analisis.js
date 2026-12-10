@@ -86,6 +86,7 @@ const Analisis = (() => {
     res.tipos = tipos(y, X, factores);
     res.evol = cfg.fecha ? evolucion(y, usadas.map(f => f[cfg.fecha])) : null;
     res.mapa = mapa(usadas, factores, X, res.segmentos[0]);
+    res.usadas = usadas; res.X = X; res.cfg = cfg;
     res.plan = planGeneral(res);
     res.conclusiones = conclusiones(res);
     return res;
@@ -271,5 +272,5 @@ const Analisis = (() => {
     return { salud, veredicto, total, nuevo, falla, bien, pasos, escala: esc };
   }
 
-  return { ejecutar, f2 };
+  return { ejecutar, f2, mapa };
 })();

@@ -48,6 +48,8 @@
     if (r.tipos) s.push('¿Qué tipos de clientes hay?');
     if (r.evol) s.push('¿Cómo evoluciona?');
     if (r.satis) s.push(r.satis.nps ? '¿Cuál es el NPS?' : '¿Cuántos críticos hay?');
+    s.push('¿Qué campañas hago?');
+    if (r.escala) s.push(`¿Qué hace falta para llegar a ${f2(Math.min(r.escala.max, r.my + (r.escala.max - r.escala.min) * 0.1), 1)}?`);
     s.push('¿Es fiable el análisis?');
     return s;
   };
@@ -76,7 +78,7 @@
     if (tiene(t, 'hola', 'buenas', 'hey')) return `¡Hola! Pregúntame lo que quieras sobre ${r ? 'tu análisis' : 'la brújula'}.`;
     if (tiene(t, 'gracias')) return '¡De nada! Si quieres, te leo el plan en voz alta: activa el altavoz 🔈 y pregúntame «¿qué tengo que mejorar?».';
     if (!r) {
-      if (tiene(t, 'datos', 'archivo', 'csv', 'excel', 'subir', 'sirve')) return 'Sirve un CSV o Excel con <b>una fila por cliente, opinión o encuesta</b>: una columna numérica con el objetivo (nota, satisfacción, ventas…) y otras con los factores que pueden influir. Si quieres probar, usa uno de los ejemplos de arriba.';
+      if (tiene(t, 'datos', 'archivo', 'csv', 'excel', 'subir', 'sirve')) return 'Sirve un CSV o Excel con <b>una fila por cliente, opinión o encuesta</b>: una columna numérica con el objetivo (nota, satisfacción, ventas…) y otras con los factores que pueden influir. Si quieres probar, usa uno de los ejemplos de la pantalla de inicio.';
       if (tiene(t, 'hace', 'para que', 'funciona', 'ayuda')) return 'La brújula calcula qué factores mueven tu objetivo y cuáles están flojos, y te da un <b>plan de mejora</b>. Primero sube un archivo o prueba un ejemplo, y luego pregúntame.';
       return 'Todavía no hay datos analizados. Sube un archivo o prueba un ejemplo, pulsa <b>Analizar</b> y pregúntame lo que quieras.';
     }
@@ -90,6 +92,47 @@
         const v = Number(sim[2].replace(',', '.')), pred = Math.min(r.escala.max, Math.max(r.escala.min, r.my + f.b * (v - f.media)));
         return `Si la media de <b>${B(f.nombre)}</b> pasara de ${f2(f.media)} a ${f2(v)}, ${obj} pasaría de ${f2(r.my)} a <b>${f2(pred)}</b> (${pred >= r.my ? '+' : ''}${f2(pred - r.my)}), con todo lo demás igual. Puedes probar más combinaciones en el simulador.`;
       }
+    }
+    // Ir a una sección: «llévame a la matriz», «abre el simulador»
+    const IR = [['matriz', 'prioridades'], ['prioridad', 'prioridades'], ['simulador', 'simulador'], ['meta', 'metas'], ['idea', 'acciones'], ['campana', 'acciones'], ['tipo', 'tipos'],
+      ['grupo', 'grupos'], ['evolucion', 'evolucion'], ['comentario', 'comentarios'], ['calidad', 'fiabilidad'], ['fiabilidad', 'fiabilidad'], ['tabla de datos', 'explorar'], ['datos', 'explorar'],
+      ['ajuste', 'ajustes'], ['metodo', 'metodo'], ['diagnostico', 'diagnostico'], ['plan', 'resumen'], ['resumen', 'resumen'], ['peso', 'factores'], ['factores', 'factores']];
+    if (window.Brujula && /(llevame|abre|abreme|ensename|muestrame|ir a |ve a |vamos a|quiero ver|pon la|pon el)/.test(t)) {
+      const d = IR.find(([k]) => t.includes(k));
+      if (d) { const v = window.Brujula.vistas.find(x => x.id === d[1]); window.Brujula.ir(d[1]); return `Te he abierto <b>${v.titulo}</b>.`; }
+    }
+    const enlace = (id, txt) => ` <a href="#${id}">${txt} →</a>`;
+    const ex = datos.extra || {};
+    // Metas: «¿qué hace falta para llegar a 4,2?»
+    const meta = t.match(/(?:llegar|alcanzar|meta|subir|objetivo)[a-z ]*? (?:a|de|un|una) (\d+(?:[.,]\d+)?)/);
+    if (meta && typeof Extras !== 'undefined') {
+      const v = Number(meta[1].replace(',', '.'));
+      if (v > r.my && v <= r.escala.max) {
+        const m = Extras.metas(r, v);
+        return m.alcanza ? `Para llegar a <b>${f2(v)}</b> de ${obj} (ahora ${f2(r.my)}) habría que:<ul>${m.pasos.map(x => `<li>Subir ${B(x.nombre)} de ${f2(x.de)} a ${f2(x.a)} (+${f2(x.aporta)})</li>`).join('')}</ul>${enlace('metas', 'Abrir la calculadora de metas')}`
+          : `Llegar a ${f2(v)} es demasiado ambicioso con estos factores: como mucho se llega a unos <b>${f2(m.maximo)}</b>.${enlace('metas', 'Probar otra meta')}`;
+      }
+      if (v <= r.my) return `${Datos.bonito(r.objetivo)} ya está en ${f2(r.my)}, por encima de ${f2(v)}. Prueba con una meta más alta.`;
+    }
+    if (tiene(t, 'meta', 'objetivos smart', 'objetivo realista')) return `Ve a la calculadora, elige la ${obj} a la que quieres llegar y te dice cuánto subir cada factor. También te copia los objetivos con fecha.${enlace('metas', 'Abrir la calculadora de metas')}`;
+    // Anuncios y vídeos
+    if (tiene(t, 'video', 'reel', 'guion', 'anuncio', 'publicitar', 'publicidad', 'calendario', 'post', 'publicacion', 'promocion')) {
+      return `En <b>Anuncios y vídeos</b> tienes un vídeo animado con tus puntos fuertes (se descarga listo para Instagram o TikTok, con música), imágenes para publicar, un guion para grabar un reel, textos con hashtags y un calendario de 4 semanas.${enlace('anuncios', 'Abrir Anuncios y vídeos')}`;
+    }
+    // Ideas de marketing
+    if (tiene(t, 'idea', 'campana', 'anuncio', 'redes', 'publicidad', 'comunicar', 'mensaje', 'marketing', 'acciones', 'instagram', 'tiktok') && ex.acciones) {
+      const a = ex.acciones;
+      return a.length ? `Te propongo ${a.length} acciones:<ul>${a.slice(0, 5).map(x => `<li>${x.icono} <b>${x.titulo}</b>: ${x.lista[0]}</li>`).join('')}</ul>${a.find(x => x.mensaje) ? `Un mensaje para redes: <i>«${a.find(x => x.mensaje).mensaje}»</i>` : ''}${enlace('acciones', 'Ver todas las ideas')}` : 'No hay suficientes resultados para proponer acciones.';
+    }
+    // Temas de los comentarios
+    if (tiene(t, 'tema', 'de que hablan', 'de que se quejan', 'tono', 'sentimiento') && ex.comentarios) {
+      const k = ex.comentarios, peor = [...k.temas].sort((a, b) => a.dif - b.dif)[0];
+      return `El ${Math.round(k.neg)} % de los comentarios tienen tono negativo y el ${Math.round(k.pos)} % positivo. Los temas que más salen son ${k.temas.slice(0, 3).map(x => `${x.icono} ${x.nombre.toLowerCase()} (${Math.round(x.pct)} %)`).join(', ')}.${peor && peor.dif < -0.1 ? ` El que más baja ${obj} es <b>${peor.nombre.toLowerCase()}</b> (${f2(peor.dif)}).` : ''}${enlace('comentarios', 'Ver los comentarios')}`;
+    }
+    // Calidad de los datos
+    if (tiene(t, 'calidad', 'atipic', 'duplicad', 'huecos', 'vacios', 'muestra', 'cuantas respuestas', 'margen') && ex.calidad) {
+      const q = ex.calidad, fi = ex.fiab;
+      return `La calidad de los datos es <b>${q.nota.toLowerCase()}</b> (${q.puntos}/100): ${q.usadas} de ${q.total} filas completas y ${q.dup} repetidas. La media de ${obj} tiene un margen de error de ± ${f2(fi.margen)} (entre ${f2(fi.ic[0])} y ${f2(fi.ic[1])}).${enlace('fiabilidad', 'Ver calidad y fiabilidad')}`;
     }
     // Satisfechos, tipos de clientes y evolución
     if (tiene(t, 'nps', 'satisfech', 'critic', 'promotor', 'detractor')) {

@@ -6,23 +6,38 @@ Se sube un archivo CSV o Excel, se elige el objetivo (la nota, la satisfacción,
 
 Todo se calcula en el navegador: los datos no se envían a ningún servidor.
 
+## Cómo se usa
+
+La aplicación funciona como un panel: a la izquierda hay un menú con las secciones y a la derecha se ve una sola sección cada vez. Arriba hay un filtro para analizar solo un grupo (por ejemplo, solo las familias) y botones para copiar el resumen, exportar a CSV, descargar el informe en PDF y cambiar a modo oscuro.
+
 ## Qué hace
 
-0. **Plan de mejora general**: nota de salud de 0 a 100, qué está fallando, qué funciona bien, plan paso a paso y cuánto subiría el objetivo si se aplica.
-1. **Detecta el tipo de cada columna**: números, grupos (categorías), comentarios de texto, identificadores y fechas.
-2. **Regresión lineal múltiple** del objetivo sobre los factores: coeficientes, p-valores, R² y coeficientes tipificados (β) para comparar factores con escalas distintas.
-3. **Matriz de prioridades** (análisis importancia-desempeño): cruza el peso de cada factor con su nivel actual y lo clasifica en «Mejorar ya», «Mantener y comunicar», «Vigilar» o «Poca prioridad».
-4. **Ganancia esperada**: cuánto subiría el objetivo si los casos por debajo de la media de cada factor llegaran a la media.
-5. **Comparación de grupos** con ANOVA de un factor (por ejemplo, por canal de captación o por tipo de cliente).
-6. **Análisis de comentarios**: palabras que se repiten en los casos con el objetivo bajo y en los casos con el objetivo alto.
-7. **Diagnóstico automático** con las acciones ordenadas por prioridad.
-8. **Satisfechos y críticos**: reparto de la escala 1-5, o NPS si la escala es de 0 a 10.
-9. **Simulador «¿y si mejoro…?»**: se mueve la media de cada factor y se ve el objetivo previsto por la regresión.
-10. **Tipos de clientes** con k-medias (de 2 a 4 grupos, elegidos por la silueta) y el perfil de cada tipo.
-11. **Mapa por grupos**: media de cada factor en cada grupo, para saber qué falla en cada uno.
-12. **Evolución en el tiempo** si hay una columna de fecha: media por mes y tendencia.
-13. **Exportar** los resultados a CSV y el informe a PDF.
-14. **Asistente virtual**: un chat que responde preguntas sobre el análisis («¿qué tengo que mejorar?», «¿cómo va la comida?», «¿qué es el p-valor?», «si el envío sube a 8…»). Funciona con reglas de palabras clave, se le puede dictar la pregunta con el micrófono y puede leer las respuestas en voz alta. El plan también se puede escuchar.
+**Resumen**
+- **Plan de mejora**: nota de salud de 0 a 100, qué está fallando, qué funciona bien, plan paso a paso y cuánto subiría el objetivo si se aplica. Se puede escuchar en voz alta.
+- **Diagnóstico**: las conclusiones escritas con palabras, ordenadas por prioridad.
+
+**Prioridades**
+- **Matriz de prioridades** (análisis importancia-desempeño): cruza el peso de cada factor con su nivel actual y lo clasifica en «Mejorar ya», «Mantener y comunicar», «Vigilar» o «Poca prioridad».
+- **Peso de los factores**: regresión lineal múltiple (coeficientes, p-valores, R² y β tipificados) y la ganancia que daría mejorar cada factor.
+
+**Herramientas**
+- **Simulador «¿y si mejoro…?»**: se mueve la media de cada factor y se ve el objetivo previsto.
+- **Calculadora de metas**: se elige a qué nota se quiere llegar y reparte la mejora entre los factores que más influyen. Copia los objetivos con fecha e indicador.
+- **Ideas de marketing**: acciones concretas para arreglar lo que falla, mensajes para redes con los porcentajes reales de los datos, campañas para el peor grupo y una plantilla para responder a los clientes críticos.
+- **Anuncios y vídeos**: crea un vídeo animado de unos 15-20 segundos con los puntos fuertes de los datos (porcentajes reales, satisfechos y una opinión de cliente), con música generada en el navegador, en formato reel o TikTok, cuadrado u horizontal y con cuatro estilos. Se descarga en MP4 (o WebM) y cada escena se puede bajar como imagen. Además da un guion para grabar un reel (planos, texto en pantalla y voz), textos para Instagram, TikTok e historias con hashtags y un calendario de publicaciones de 4 semanas.
+
+**Clientes**
+- **Tipos de clientes** con k-medias (de 2 a 4 grupos, elegidos por la silueta) y el perfil de cada tipo.
+- **Grupos**: ANOVA de un factor, mapa de qué falla en cada grupo y comparación cara a cara de dos grupos (t de Welch y d de Cohen).
+- **Evolución** si hay una columna de fecha: media por mes, tendencia y mejor y peor mes.
+- **Comentarios**: temas de los que hablan los clientes (comida, limpieza, precio, envío…), tono positivo o negativo, comentarios más críticos y palabras típicas de las notas bajas y altas.
+
+**Datos**
+- **Calidad y fiabilidad**: nota de calidad de los datos (filas completas, repetidas y atípicos), intervalo de confianza del 95 %, cuántas respuestas harían falta para un margen de error dado y factores que repiten información (correlaciones y VIF).
+- **Explorar los datos**: tabla con buscador, orden por columnas y descarga de las filas.
+- **Ajustes**: objetivo, factores, grupos, comentarios y fecha, detectados de forma automática.
+
+**Asistente virtual**: un chat que responde preguntas sobre el análisis («¿qué tengo que mejorar?», «¿cómo va la comida?», «¿qué campañas hago?», «¿qué hace falta para llegar a 4,2?», «hazme un vídeo», «llévame a la matriz», «¿qué es el p-valor?»). Funciona con reglas de palabras clave, se le puede dictar la pregunta con el micrófono y puede leer las respuestas en voz alta.
 
 ## Qué datos sirven
 
@@ -36,40 +51,33 @@ Se admiten CSV separados por coma, punto y coma o tabulador, con decimales con c
 
 ## Ejemplos incluidos
 
-- `datos/opiniones_hotel.csv`: 99 opiniones de TripAdvisor de un hotel de Gran Canaria, con la puntuación, el tipo de viaje, el país, un resumen en español y nueve aspectos codificados como −1 (lo critica), 0 (no lo menciona) y 1 (lo elogia). Los resúmenes y la codificación son propios.
-- `datos/encuesta_tienda_inventada.csv`: encuesta de 240 clientes de una tienda online. **Los datos son inventados** y solo sirven para probar la aplicación.
+- `opiniones_hotel.csv`: 99 opiniones de TripAdvisor de un hotel de Gran Canaria, con la puntuación, el tipo de viaje, el país, un resumen en español y nueve aspectos codificados como −1 (lo critica), 0 (no lo menciona) y 1 (lo elogia). Los resúmenes y la codificación son propios.
+- `encuesta_tienda_inventada.csv`: encuesta de 240 clientes de una tienda online. **Los datos son inventados** y solo sirven para probar la aplicación.
 
 ## Cómo publicarla en GitHub Pages
 
 1. Crear un repositorio nuevo en GitHub (por ejemplo, `brujula-marketing`), público.
-2. Subir todo el contenido de esta carpeta (`index.html`, `css/`, `js/`, `datos/` y este `README.md`) con **Add file → Upload files**, o con git:
-   ```bash
-   git init
-   git add .
-   git commit -m "Brújula de marketing"
-   git branch -M main
-   git remote add origin https://github.com/USUARIO/brujula-marketing.git
-   git push -u origin main
-   ```
+2. Subir todos los archivos de esta carpeta, sueltos en la raíz, con **Add file → Upload files**.
 3. En el repositorio, ir a **Settings → Pages**, elegir **Deploy from a branch**, rama `main` y carpeta `/ (root)`, y guardar.
 4. En uno o dos minutos la aplicación queda publicada en `https://USUARIO.github.io/brujula-marketing/`.
-
-Si los archivos se suben todos sueltos en la raíz del repositorio (sin las carpetas `css`, `js` y `datos`), hay que usar la versión de `index.html` que apunta a los archivos sueltos.
 
 Para probarla en el ordenador sin publicarla, hay que abrirla con un servidor local (los ejemplos se cargan con `fetch`), por ejemplo con `python -m http.server` dentro de la carpeta y abriendo `http://localhost:8000`.
 
 ## Estructura
 
 ```
-index.html          página de la aplicación
-css/estilo.css      diseño
-js/datos.js         lectura de CSV y Excel y detección del tipo de columna
-js/estadistica.js   media, correlación, regresión múltiple, distribuciones t y F, ANOVA
-js/analisis.js      matriz de prioridades, ganancias, grupos, comentarios y diagnóstico
-js/graficos.js      gráficos en SVG con recuadros informativos
-js/app.js           interfaz
-js/asistente.js     asistente virtual con voz
-datos/              archivos de ejemplo
+index.html                     página de la aplicación
+estilo.css                     diseño (modo claro y oscuro)
+datos.js                       lectura de CSV y Excel y detección del tipo de columna
+estadistica.js                 media, correlación, regresión múltiple, distribuciones t y F, ANOVA
+analisis.js                    matriz de prioridades, ganancias, grupos, comentarios y diagnóstico
+extras.js                      metas, ideas de marketing, temas y tono, cara a cara, calidad y fiabilidad
+graficos.js                    gráficos en SVG con recuadros informativos
+anuncios.js                    vídeo animado, imágenes, guion, textos y calendario para redes
+app.js                         interfaz: menú, secciones, filtro y exportación
+asistente.js                   asistente virtual con voz
+opiniones_hotel.csv            ejemplo real
+encuesta_tienda_inventada.csv  ejemplo inventado
 ```
 
 No necesita instalar nada. La única librería externa es SheetJS, que se descarga solo si se sube un archivo de Excel.
@@ -78,7 +86,8 @@ No necesita instalar nada. La única librería externa es SheetJS, que se descar
 
 - Una relación estadística no demuestra que un factor sea la causa: el diagnóstico indica por dónde empezar.
 - La regresión supone relaciones lineales. Si los factores explican poco del objetivo (R² bajo), la aplicación lo avisa.
-- El análisis de comentarios cuenta palabras; no entiende el contexto de cada frase.
+- El análisis de comentarios cuenta palabras y usa un diccionario de temas y de tono; no entiende el contexto de cada frase ni la ironía.
+- Las ideas de marketing salen de un catálogo de acciones por tema: son un punto de partida, no una estrategia cerrada.
 
 ---
 

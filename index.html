@@ -4,146 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Brújula de marketing · ¿Qué tengo que mejorar?</title>
-<meta name="description" content="Sube una base de datos de clientes, opiniones o encuestas y descubre qué factores mueven tu objetivo y cuáles hay que mejorar primero. Todo se calcula en tu navegador.">
+<meta name="description" content="Sube una base de datos de clientes, opiniones o encuestas y descubre qué factores mueven tu objetivo, qué mejorar primero y qué campañas hacer. Todo se calcula en tu navegador.">
 <meta name="theme-color" content="#123a4a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23123a4a'/%3E%3Cpath d='M32 10l7 22-7 22-7-22z' fill='%23e7c27d'/%3E%3Cpath d='M32 32l7 0-7 22z' fill='%23fff' opacity='.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
+<script>try { if (localStorage.getItem('brujula-tema') === 'oscuro') document.documentElement.dataset.tema = 'oscuro'; } catch (e) {}</script>
 </head>
 <body>
-<header class="portada">
-  <div class="dentro">
-    <p class="antetitulo">Análisis estadístico para marketing</p>
+
+<!-- Pantalla de bienvenida -->
+<div class="bienvenida" data-bienvenida>
+  <div class="bv-centro">
+    <svg class="bv-brujula" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2" opacity=".25"/><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="1" opacity=".15"/><g class="aguja"><path d="M32 9l6 23-6 23-6-23z" fill="#e7c27d"/><path d="M32 32h6l-6 23z" fill="#123a4a" opacity=".35"/></g><circle cx="32" cy="32" r="3" fill="#123a4a"/></svg>
+    <p class="bv-ante">Análisis estadístico para marketing</p>
     <h1>Brújula de <em>marketing</em></h1>
-    <p class="entrada">Sube una base de datos de clientes, opiniones o encuestas. La brújula calcula qué factores mueven tu objetivo (la nota, la satisfacción, las ventas…) y te dice <strong>qué mejorar primero</strong>.</p>
-    <div class="subida" data-subida>
-      <input type="file" id="archivo" accept=".csv,.txt,.xlsx,.xls" hidden>
-      <label for="archivo" class="boton boton-oro">Subir mis datos (CSV o Excel)</label>
-      <span>o arrastra aquí el archivo</span>
+    <p class="bv-texto">Sube tus datos de clientes, opiniones o encuestas. La brújula te dice <strong>qué mejorar primero</strong> y qué campañas hacer.</p>
+
+    <label class="bv-subida" data-subida for="archivo">
+      <span class="bv-icono" data-icono="subir"></span>
+      <span><b>Arrastra aquí tu archivo</b><small>CSV o Excel · una fila por cliente u opinión</small></span>
+      <span class="boton boton-marca">Elegir archivo</span>
+    </label>
+    <input type="file" id="archivo" accept=".csv,.txt,.xlsx,.xls" hidden>
+
+    <p class="bv-o">o prueba con un ejemplo</p>
+    <div class="bv-ejemplos">
+      <button type="button" class="bv-ejemplo" data-ejemplo="opiniones_hotel.csv"><span>🏨</span><b>Hotel</b><small>99 opiniones reales</small></button>
+      <button type="button" class="bv-ejemplo" data-ejemplo="encuesta_tienda_inventada.csv"><span>🛒</span><b>Tienda online</b><small>240 encuestas inventadas</small></button>
     </div>
-    <p class="ejemplos">Probar con un ejemplo:
-      <button type="button" class="enlace" data-ejemplo="opiniones_hotel.csv">99 opiniones reales de un hotel</button> ·
-      <button type="button" class="enlace" data-ejemplo="encuesta_tienda_inventada.csv">encuesta de una tienda online (datos inventados)</button></p>
-    <p class="privado">🔒 Los datos no salen de tu navegador: no se envían a ningún servidor.</p>
+
+    <ol class="bv-pasos"><li><b>1</b>Sube los datos</li><li><b>2</b>Elige qué mejorar</li><li><b>3</b>Recibe el plan</li></ol>
+    <p class="bv-privado">🔒 Los datos no salen de tu navegador.</p>
   </div>
-</header>
+  <p class="bv-pie">Néstor · Grado en Ciencia e Ingeniería de Datos, ULPGC</p>
+</div>
 
-<main class="dentro">
-  <p class="estado" data-estado role="status" aria-live="polite"></p>
-
-  <section class="tarjeta" data-config hidden>
-    <h2><span class="paso">1</span>Tus datos</h2>
-    <p data-resumen></p>
-    <div class="columnas" data-columnas></div>
-    <div class="ajustes">
-      <label class="campo"><span>Objetivo: lo que quieres mejorar</span><select data-objetivo></select></label>
-      <fieldset class="campo"><legend>Factores que pueden influir</legend><div class="casillas" data-factores></div></fieldset>
-      <fieldset class="campo"><legend>Grupos para comparar</legend><div class="casillas" data-segmentos></div></fieldset>
-      <fieldset class="campo" data-caja-textos><legend>Comentarios de texto</legend><div class="casillas" data-textos></div></fieldset>
-      <label class="campo" data-caja-fecha><span>Fecha, para ver la evolución</span><select data-fecha></select></label>
+<!-- Aplicación -->
+<div class="app" data-app hidden>
+  <aside class="lateral" data-lateral>
+    <a class="marca" href="#resumen" aria-label="Brújula de marketing, inicio">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#123a4a"/><path d="M32 10l7 22-7 22-7-22z" fill="#e7c27d"/><path d="M32 32h7l-7 22z" fill="#fff" opacity=".45"/></svg>
+      <span><b>Brújula</b><small>de marketing</small></span>
+    </a>
+    <div class="archivo">
+      <span class="archivo-icono" data-icono="archivo"></span>
+      <div><b data-archivo-nombre></b><small data-archivo-info></small></div>
+      <button type="button" class="icono" data-cambiar title="Cambiar de archivo" aria-label="Cambiar de archivo"><span data-icono="cambiar"></span></button>
     </div>
-    <button type="button" class="boton boton-azul" data-analizar>Analizar</button>
-  </section>
+    <nav class="menu-vistas" data-nav aria-label="Secciones"></nav>
+    <p class="lateral-pie">Néstor · ULPGC · Proyecto académico</p>
+  </aside>
+  <div class="velo" data-velo></div>
 
-  <section data-resultados hidden>
-    <div class="tarjeta plan" data-plan></div>
-
-    <div class="tarjeta destacada">
-      <div class="cabecera-informe"><h2><span class="paso">2</span>Diagnóstico detallado</h2><div class="botones"><button type="button" class="boton boton-claro" data-imprimir>Descargar informe (PDF)</button><button type="button" class="boton boton-claro" data-exportar>Exportar resultados (CSV)</button></div></div>
-      <ol class="conclusiones" data-conclusiones></ol>
-      <div class="avisos" data-avisos></div>
-    </div>
-
-    <div class="cifras" data-cifras></div>
-    <div class="tarjeta" data-caja-satis><h2>Clientes satisfechos y críticos</h2><div data-satis></div></div>
-
-    <div class="tarjeta simulador">
-      <h2><span class="paso">3</span>Simulador: ¿y si mejoro…?</h2>
-      <p class="ayuda">Mueve la media de cada factor y mira cuánto cambiaría el objetivo según la regresión. Sirve para fijar metas realistas.</p>
-      <div class="sim-cuerpo"><div class="sim-controles" data-sim></div><div class="sim-resultado" data-sim-res></div></div>
-    </div>
-
-    <div class="tarjeta">
-      <h2><span class="paso">4</span>Matriz de prioridades</h2>
-      <p class="ayuda">Cada punto es un factor. <strong>Arriba</strong> están los que más pesan en el objetivo y <strong>a la izquierda</strong> los que tienen el nivel más bajo. Los de la zona sombreada son los que hay que mejorar ya.</p>
-      <div class="leyenda"><span><i style="background:var(--c-mejorar)"></i>Mejorar ya</span><span><i style="background:var(--c-mantener)"></i>Mantener y comunicar</span><span><i style="background:var(--c-vigilar)"></i>Vigilar</span><span><i style="background:var(--c-gris)"></i>Poca prioridad</span><span><i class="hueco"></i>Efecto negativo</span></div>
-      <div class="grafico" data-g-matriz></div>
-    </div>
-
-    <div class="dos">
-      <div class="tarjeta">
-        <h2><span class="paso">5</span>Cuánto subiría el objetivo</h2>
-        <p class="ayuda">Puntos que ganaría la media si los casos por debajo de la media de cada factor llegaran a la media.</p>
-        <div class="grafico" data-g-ganancia></div>
+  <div class="principal">
+    <header class="barra">
+      <button type="button" class="icono solo-movil" data-menu aria-label="Abrir el menú"><span data-icono="menu"></span></button>
+      <div class="barra-titulo"><small data-seccion></small><h1 data-titulo></h1></div>
+      <label class="filtro" data-caja-filtro hidden><span data-icono="filtro"></span><select data-filtro aria-label="Analizar solo un grupo"></select></label>
+      <div class="barra-acciones" data-acciones hidden>
+        <button type="button" class="icono" data-copiar title="Copiar el resumen" aria-label="Copiar el resumen"><span data-icono="copiar"></span></button>
+        <button type="button" class="icono" data-exportar title="Exportar resultados (CSV)" aria-label="Exportar resultados en CSV"><span data-icono="csv"></span></button>
+        <button type="button" class="icono" data-imprimir title="Descargar informe (PDF)" aria-label="Descargar informe en PDF"><span data-icono="descargar"></span></button>
       </div>
-      <div class="tarjeta">
-        <h2><span class="paso">6</span>Peso de cada factor</h2>
-        <p class="ayuda">Coeficiente tipificado (β) de la regresión múltiple: permite comparar factores medidos en escalas distintas. Las barras claras no son significativas (p ≥ 0,05).</p>
-        <div class="grafico" data-g-peso></div>
-      </div>
-    </div>
+      <button type="button" class="icono" data-tema title="Modo claro u oscuro" aria-label="Cambiar entre modo claro y oscuro"><span data-icono="luna"></span></button>
+    </header>
+    <main class="vistas" data-vistas></main>
+  </div>
+</div>
 
-    <div class="tarjeta">
-      <h2><span class="paso">7</span>Tabla de resultados</h2>
-      <div class="tabla"><table data-tabla></table></div>
-      <p class="ayuda" data-modelo></p>
-    </div>
-
-    <div class="tarjeta" data-caja-tipos>
-      <h2><span class="paso">8</span>Tipos de clientes</h2>
-      <p class="ayuda" data-tipos-ayuda></p>
-      <div class="tipos" data-tipos></div>
-    </div>
-
-    <div class="dos">
-      <div class="tarjeta"><h2><span class="paso">9</span>Cómo se reparte el objetivo</h2><div class="grafico" data-g-hist></div></div>
-      <div class="tarjeta" data-caja-seg><h2><span class="paso">10</span>Grupos</h2><div data-g-seg></div></div>
-    </div>
-
-    <div class="tarjeta" data-caja-mapa>
-      <h2><span class="paso">11</span>Qué falla en cada grupo</h2>
-      <p class="ayuda" data-mapa-ayuda></p>
-      <div class="tabla"><table class="mapa" data-mapa></table></div>
-    </div>
-
-    <div class="tarjeta" data-caja-evol>
-      <h2><span class="paso">12</span>Evolución en el tiempo</h2>
-      <p class="ayuda" data-evol-ayuda></p>
-      <div class="grafico" data-g-evol></div>
-    </div>
-
-    <div class="tarjeta" data-caja-pal><h2><span class="paso">13</span>Qué dicen los comentarios</h2><div class="dos" data-palabras></div></div>
-
-    <details class="tarjeta metodo">
-      <summary>Cómo se calcula</summary>
-      <ol>
-        <li><strong>Correlación de Pearson (r)</strong> entre cada factor y el objetivo: va de −1 a 1 e indica si suben juntos.</li>
-        <li><strong>Regresión lineal múltiple</strong> por mínimos cuadrados con todos los factores a la vez: el coeficiente <em>b</em> dice cuánto cambia el objetivo cuando el factor sube una unidad y los demás no cambian. El p-valor sale de la t de Student; con p &lt; 0,05 el efecto es significativo. R² es la parte del objetivo que explican los factores.</li>
-        <li><strong>Coeficiente tipificado β</strong> = b · desviación del factor / desviación del objetivo. Sirve para comparar el peso de factores con escalas distintas.</li>
-        <li><strong>Matriz de prioridades</strong> (análisis importancia-desempeño): el peso es β y el nivel es la media del factor en su escala (0 % el valor más bajo de los datos, 100 % el más alto). Los cortes son la media de los pesos positivos y la media de los niveles.</li>
-        <li><strong>Ganancia</strong> = b · media de lo que le falta a cada caso para llegar a la media del factor.</li>
-        <li><strong>Grupos</strong>: ANOVA de un factor. Si p &lt; 0,05, las medias de los grupos son distintas de verdad y no por azar.</li>
-        <li><strong>Plan general</strong>: la salud es la media del objetivo en su escala (0 % el mínimo, 100 % el máximo). La mejora posible suma las ganancias de los factores que influyen.</li>
-        <li><strong>Satisfechos y críticos</strong>: en escala de 1 a 5, satisfechos 4-5 y críticos 1-2. En escala de 0 a 10 se calcula el NPS: promotores 9-10 menos detractores 0-6.</li>
-        <li><strong>Simulador</strong>: objetivo previsto = media actual + Σ b · (nueva media del factor − media actual).</li>
-        <li><strong>Tipos de clientes</strong>: k-medias sobre los factores tipificados, probando de 2 a 4 grupos y eligiendo el número con mejor silueta.</li>
-        <li><strong>Mapa por grupos</strong>: media de cada factor en cada grupo, coloreada según lo lejos que está de la media general (en desviaciones típicas).</li>
-        <li><strong>Evolución</strong>: media del objetivo por mes y recta de tendencia por mínimos cuadrados.</li>
-        <li><strong>Asistente</strong>: responde con reglas de palabras clave usando los resultados del análisis. El dictado y la lectura en voz alta usan las funciones de voz del propio navegador.</li>
-        <li><strong>Comentarios</strong>: se separan los casos por debajo y por encima de la mediana del objetivo y se buscan las palabras que aparecen mucho más en un grupo que en el otro.</li>
-      </ol>
-      <p>Una relación estadística no demuestra que un factor sea la causa. Las conclusiones indican por dónde empezar, y conviene comprobarlas con más datos.</p>
-    </details>
-  </section>
-</main>
-
-<footer class="pie"><div class="dentro">Brújula de marketing · Néstor · Grado en Ciencia e Ingeniería de Datos, ULPGC · Proyecto académico</div></footer>
+<div class="toast" data-toast role="status" aria-live="polite"></div>
 
 <script src="estadistica.js"></script>
 <script src="datos.js"></script>
 <script src="analisis.js"></script>
+<script src="extras.js"></script>
 <script src="graficos.js"></script>
+<script src="anuncios.js"></script>
 <script src="app.js"></script>
 <script src="asistente.js"></script>
 </body>
