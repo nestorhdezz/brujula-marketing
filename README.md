@@ -8,6 +8,7 @@ Todo se calcula en el navegador: los datos no se envían a ningún servidor.
 
 ## Qué hace
 
+0. **Plan de mejora general**: nota de salud de 0 a 100, qué está fallando, qué funciona bien, plan paso a paso y cuánto subiría el objetivo si se aplica.
 1. **Detecta el tipo de cada columna**: números, grupos (categorías), comentarios de texto, identificadores y fechas.
 2. **Regresión lineal múltiple** del objetivo sobre los factores: coeficientes, p-valores, R² y coeficientes tipificados (β) para comparar factores con escalas distintas.
 3. **Matriz de prioridades** (análisis importancia-desempeño): cruza el peso de cada factor con su nivel actual y lo clasifica en «Mejorar ya», «Mantener y comunicar», «Vigilar» o «Poca prioridad».
@@ -15,6 +16,13 @@ Todo se calcula en el navegador: los datos no se envían a ningún servidor.
 5. **Comparación de grupos** con ANOVA de un factor (por ejemplo, por canal de captación o por tipo de cliente).
 6. **Análisis de comentarios**: palabras que se repiten en los casos con el objetivo bajo y en los casos con el objetivo alto.
 7. **Diagnóstico automático** con las acciones ordenadas por prioridad.
+8. **Satisfechos y críticos**: reparto de la escala 1-5, o NPS si la escala es de 0 a 10.
+9. **Simulador «¿y si mejoro…?»**: se mueve la media de cada factor y se ve el objetivo previsto por la regresión.
+10. **Tipos de clientes** con k-medias (de 2 a 4 grupos, elegidos por la silueta) y el perfil de cada tipo.
+11. **Mapa por grupos**: media de cada factor en cada grupo, para saber qué falla en cada uno.
+12. **Evolución en el tiempo** si hay una columna de fecha: media por mes y tendencia.
+13. **Exportar** los resultados a CSV y el informe a PDF.
+14. **Asistente virtual**: un chat que responde preguntas sobre el análisis («¿qué tengo que mejorar?», «¿cómo va la comida?», «¿qué es el p-valor?», «si el envío sube a 8…»). Funciona con reglas de palabras clave, se le puede dictar la pregunta con el micrófono y puede leer las respuestas en voz alta. El plan también se puede escuchar.
 
 ## Qué datos sirven
 
@@ -46,6 +54,8 @@ Se admiten CSV separados por coma, punto y coma o tabulador, con decimales con c
 3. En el repositorio, ir a **Settings → Pages**, elegir **Deploy from a branch**, rama `main` y carpeta `/ (root)`, y guardar.
 4. En uno o dos minutos la aplicación queda publicada en `https://USUARIO.github.io/brujula-marketing/`.
 
+Si los archivos se suben todos sueltos en la raíz del repositorio (sin las carpetas `css`, `js` y `datos`), hay que usar la versión de `index.html` que apunta a los archivos sueltos.
+
 Para probarla en el ordenador sin publicarla, hay que abrirla con un servidor local (los ejemplos se cargan con `fetch`), por ejemplo con `python -m http.server` dentro de la carpeta y abriendo `http://localhost:8000`.
 
 ## Estructura
@@ -58,6 +68,7 @@ js/estadistica.js   media, correlación, regresión múltiple, distribuciones t 
 js/analisis.js      matriz de prioridades, ganancias, grupos, comentarios y diagnóstico
 js/graficos.js      gráficos en SVG con recuadros informativos
 js/app.js           interfaz
+js/asistente.js     asistente virtual con voz
 datos/              archivos de ejemplo
 ```
 

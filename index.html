@@ -41,21 +41,31 @@
       <fieldset class="campo"><legend>Factores que pueden influir</legend><div class="casillas" data-factores></div></fieldset>
       <fieldset class="campo"><legend>Grupos para comparar</legend><div class="casillas" data-segmentos></div></fieldset>
       <fieldset class="campo" data-caja-textos><legend>Comentarios de texto</legend><div class="casillas" data-textos></div></fieldset>
+      <label class="campo" data-caja-fecha><span>Fecha, para ver la evolución</span><select data-fecha></select></label>
     </div>
     <button type="button" class="boton boton-azul" data-analizar>Analizar</button>
   </section>
 
   <section data-resultados hidden>
+    <div class="tarjeta plan" data-plan></div>
+
     <div class="tarjeta destacada">
-      <div class="cabecera-informe"><h2><span class="paso">2</span>Diagnóstico</h2><button type="button" class="boton boton-claro" data-imprimir>Descargar informe (PDF)</button></div>
+      <div class="cabecera-informe"><h2><span class="paso">2</span>Diagnóstico detallado</h2><div class="botones"><button type="button" class="boton boton-claro" data-imprimir>Descargar informe (PDF)</button><button type="button" class="boton boton-claro" data-exportar>Exportar resultados (CSV)</button></div></div>
       <ol class="conclusiones" data-conclusiones></ol>
       <div class="avisos" data-avisos></div>
     </div>
 
     <div class="cifras" data-cifras></div>
+    <div class="tarjeta" data-caja-satis><h2>Clientes satisfechos y críticos</h2><div data-satis></div></div>
+
+    <div class="tarjeta simulador">
+      <h2><span class="paso">3</span>Simulador: ¿y si mejoro…?</h2>
+      <p class="ayuda">Mueve la media de cada factor y mira cuánto cambiaría el objetivo según la regresión. Sirve para fijar metas realistas.</p>
+      <div class="sim-cuerpo"><div class="sim-controles" data-sim></div><div class="sim-resultado" data-sim-res></div></div>
+    </div>
 
     <div class="tarjeta">
-      <h2><span class="paso">3</span>Matriz de prioridades</h2>
+      <h2><span class="paso">4</span>Matriz de prioridades</h2>
       <p class="ayuda">Cada punto es un factor. <strong>Arriba</strong> están los que más pesan en el objetivo y <strong>a la izquierda</strong> los que tienen el nivel más bajo. Los de la zona sombreada son los que hay que mejorar ya.</p>
       <div class="leyenda"><span><i style="background:var(--c-mejorar)"></i>Mejorar ya</span><span><i style="background:var(--c-mantener)"></i>Mantener y comunicar</span><span><i style="background:var(--c-vigilar)"></i>Vigilar</span><span><i style="background:var(--c-gris)"></i>Poca prioridad</span><span><i class="hueco"></i>Efecto negativo</span></div>
       <div class="grafico" data-g-matriz></div>
@@ -63,29 +73,47 @@
 
     <div class="dos">
       <div class="tarjeta">
-        <h2><span class="paso">4</span>Cuánto subiría el objetivo</h2>
+        <h2><span class="paso">5</span>Cuánto subiría el objetivo</h2>
         <p class="ayuda">Puntos que ganaría la media si los casos por debajo de la media de cada factor llegaran a la media.</p>
         <div class="grafico" data-g-ganancia></div>
       </div>
       <div class="tarjeta">
-        <h2><span class="paso">5</span>Peso de cada factor</h2>
+        <h2><span class="paso">6</span>Peso de cada factor</h2>
         <p class="ayuda">Coeficiente tipificado (β) de la regresión múltiple: permite comparar factores medidos en escalas distintas. Las barras claras no son significativas (p ≥ 0,05).</p>
         <div class="grafico" data-g-peso></div>
       </div>
     </div>
 
     <div class="tarjeta">
-      <h2><span class="paso">6</span>Tabla de resultados</h2>
+      <h2><span class="paso">7</span>Tabla de resultados</h2>
       <div class="tabla"><table data-tabla></table></div>
       <p class="ayuda" data-modelo></p>
     </div>
 
-    <div class="dos">
-      <div class="tarjeta"><h2><span class="paso">7</span>Cómo se reparte el objetivo</h2><div class="grafico" data-g-hist></div></div>
-      <div class="tarjeta" data-caja-seg><h2><span class="paso">8</span>Grupos</h2><div data-g-seg></div></div>
+    <div class="tarjeta" data-caja-tipos>
+      <h2><span class="paso">8</span>Tipos de clientes</h2>
+      <p class="ayuda" data-tipos-ayuda></p>
+      <div class="tipos" data-tipos></div>
     </div>
 
-    <div class="tarjeta" data-caja-pal><h2><span class="paso">9</span>Qué dicen los comentarios</h2><div class="dos" data-palabras></div></div>
+    <div class="dos">
+      <div class="tarjeta"><h2><span class="paso">9</span>Cómo se reparte el objetivo</h2><div class="grafico" data-g-hist></div></div>
+      <div class="tarjeta" data-caja-seg><h2><span class="paso">10</span>Grupos</h2><div data-g-seg></div></div>
+    </div>
+
+    <div class="tarjeta" data-caja-mapa>
+      <h2><span class="paso">11</span>Qué falla en cada grupo</h2>
+      <p class="ayuda" data-mapa-ayuda></p>
+      <div class="tabla"><table class="mapa" data-mapa></table></div>
+    </div>
+
+    <div class="tarjeta" data-caja-evol>
+      <h2><span class="paso">12</span>Evolución en el tiempo</h2>
+      <p class="ayuda" data-evol-ayuda></p>
+      <div class="grafico" data-g-evol></div>
+    </div>
+
+    <div class="tarjeta" data-caja-pal><h2><span class="paso">13</span>Qué dicen los comentarios</h2><div class="dos" data-palabras></div></div>
 
     <details class="tarjeta metodo">
       <summary>Cómo se calcula</summary>
@@ -96,6 +124,13 @@
         <li><strong>Matriz de prioridades</strong> (análisis importancia-desempeño): el peso es β y el nivel es la media del factor en su escala (0 % el valor más bajo de los datos, 100 % el más alto). Los cortes son la media de los pesos positivos y la media de los niveles.</li>
         <li><strong>Ganancia</strong> = b · media de lo que le falta a cada caso para llegar a la media del factor.</li>
         <li><strong>Grupos</strong>: ANOVA de un factor. Si p &lt; 0,05, las medias de los grupos son distintas de verdad y no por azar.</li>
+        <li><strong>Plan general</strong>: la salud es la media del objetivo en su escala (0 % el mínimo, 100 % el máximo). La mejora posible suma las ganancias de los factores que influyen.</li>
+        <li><strong>Satisfechos y críticos</strong>: en escala de 1 a 5, satisfechos 4-5 y críticos 1-2. En escala de 0 a 10 se calcula el NPS: promotores 9-10 menos detractores 0-6.</li>
+        <li><strong>Simulador</strong>: objetivo previsto = media actual + Σ b · (nueva media del factor − media actual).</li>
+        <li><strong>Tipos de clientes</strong>: k-medias sobre los factores tipificados, probando de 2 a 4 grupos y eligiendo el número con mejor silueta.</li>
+        <li><strong>Mapa por grupos</strong>: media de cada factor en cada grupo, coloreada según lo lejos que está de la media general (en desviaciones típicas).</li>
+        <li><strong>Evolución</strong>: media del objetivo por mes y recta de tendencia por mínimos cuadrados.</li>
+        <li><strong>Asistente</strong>: responde con reglas de palabras clave usando los resultados del análisis. El dictado y la lectura en voz alta usan las funciones de voz del propio navegador.</li>
         <li><strong>Comentarios</strong>: se separan los casos por debajo y por encima de la mediana del objetivo y se buscan las palabras que aparecen mucho más en un grupo que en el otro.</li>
       </ol>
       <p>Una relación estadística no demuestra que un factor sea la causa. Las conclusiones indican por dónde empezar, y conviene comprobarlas con más datos.</p>
@@ -110,5 +145,6 @@
 <script src="analisis.js"></script>
 <script src="graficos.js"></script>
 <script src="app.js"></script>
+<script src="asistente.js"></script>
 </body>
 </html>
