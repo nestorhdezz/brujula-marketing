@@ -120,5 +120,27 @@ const Graf = (() => {
     });
   }
 
-  return { matriz, barras, histograma, COLOR };
+  // ---- Línea: media del objetivo por mes, con la tendencia ----
+  function linea(cont, meses, pendiente, titulo) {
+    const { svg, ancho, alto } = lienzo(cont, 240);
+    svg.setAttribute('aria-label', titulo);
+    const m = { i: 44, d: 16, a: 14, b: 34 }, w = ancho - m.i - m.d, h = alto - m.a - m.b;
+    const ys = meses.map(x => x.media); let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.2 || 0.5; y0 -= pad; y1 += pad;
+    const X = i => m.i + (meses.length === 1 ? w / 2 : i / (meses.length - 1) * w), Y = v => m.a + (y1 - v) / (y1 - y0) * h;
+    for (let k = 0; k <= 3; k++) { const v = y0 + (y1 - y0) * k / 3; el('line', { x1: m.i, x2: m.i + w, y1: Y(v), y2: Y(v), class: 'rejilla' }, svg); texto(svg, m.i - 6, Y(v) + 4, f2(v), { class: 'eje', 'text-anchor': 'end' }); }
+    const paso = Math.ceil(meses.length / 8);
+    meses.forEach((x, i) => { if (i % paso === 0 || i === meses.length - 1) texto(svg, X(i), alto - 12, x.mes.slice(5) + '/' + x.mes.slice(2, 4), { class: 'eje', 'text-anchor': 'middle' }); });
+    // tendencia (recta de regresión sobre los meses)
+    const mi = (meses.length - 1) / 2, my = Est.media(ys);
+    el('line', { x1: X(0), y1: Y(my - pendiente * mi), x2: X(meses.length - 1), y2: Y(my + pendiente * mi), class: 'tendencia' }, svg);
+    el('polyline', { points: meses.map((x, i) => `${X(i)},${Y(x.media)}`).join(' '), fill: 'none', stroke: 'var(--c-mantener)', 'stroke-width': 2 }, svg);
+    meses.forEach((x, i) => {
+      const g = el('g', { class: 'punto' }, svg);
+      el('circle', { cx: X(i), cy: Y(x.media), r: 12, fill: 'transparent' }, g);
+      el('circle', { cx: X(i), cy: Y(x.media), r: 4.5, fill: 'var(--c-mantener)', stroke: 'var(--fondo)', 'stroke-width': 2 }, g);
+      tooltip(g, `<b>${x.mes}</b><br>Media: ${f2(x.media)}<br>${x.n} casos`);
+    });
+  }
+
+  return { matriz, barras, histograma, linea, COLOR };
 })();

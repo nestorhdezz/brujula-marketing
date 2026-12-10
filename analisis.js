@@ -80,6 +80,13 @@ const Analisis = (() => {
       return { nombre: c, bajo: top(bajo, alto, nb, na), alto: top(alto, bajo, na, nb), nb, na };
     }).filter(t => t.nb >= 5 && t.na >= 5);
 
+    // 5. Más análisis: escala, satisfechos/críticos, tipos de clientes, evolución y mapa por grupos
+    res.escala = escalaDe(y);
+    res.satis = satisfaccion(y, res.escala);
+    res.tipos = tipos(y, X, factores);
+    res.evol = cfg.fecha ? evolucion(y, usadas.map(f => f[cfg.fecha])) : null;
+    res.mapa = mapa(usadas, factores, X, res.segmentos[0]);
+    res.plan = planGeneral(res);
     res.conclusiones = conclusiones(res);
     return res;
   }
@@ -120,6 +127,148 @@ const Analisis = (() => {
       ? `Ojo: los factores solo explican el ${Math.round(res.reg.r2 * 100)} % de ${obj}. Hay otras causas que no están en los datos, así que estas conclusiones son orientativas.`
       : `Los factores explican el ${Math.round(res.reg.r2 * 100)} % de ${obj} (R² = ${f2(res.reg.r2)}), así que las conclusiones tienen una base sólida.` });
     return out;
+  }
+
+
+  // ---------- Escala del objetivo (1-5, 0-10, 1-10 o la de los datos) ----------
+  function escalaDe(y) {
+    const mn = Math.min(...y), mx = Math.max(...y), enteros = y.every(Number.isInteger);
+    if (enteros && mn >= 1 && mx <= 5) return { min: 1, max: 5, tipo: '1-5' };
+    if (enteros && mn >= 0 && mx <= 10) return { min: mn >= 1 ? 1 : 0, max: 10, tipo: mn >= 1 ? '1-10' : '0-10' };
+    if (mn >= 0 && mx <= 100 && mx > 10) return { min: 0, max: 100, tipo: '0-100' };
+    return { min: mn, max: mx, tipo: 'datos' };
+  }
+
+  // ---------- Clientes satisfechos y críticos (o NPS en escala 0-10) ----------
+  function satisfaccion(y, esc) {
+    let alto, bajo, nombres;
+    if (esc.tipo === '0-10' || esc.tipo === '1-10') { alto = v => v >= 9; bajo = v => v <= 6; nombres = ['Promotores (9-10)', 'Pasivos (7-8)', 'Detractores (0-6)']; }
+    else if (esc.tipo === '1-5') { alto = v => v >= 4; bajo = v => v <= 2; nombres = ['Satisfechos (4-5)', 'Neutros (3)', 'Críticos (1-2)']; }
+    else return null;
+    const n = y.length, a = y.filter(alto).length / n * 100, b = y.filter(bajo).length / n * 100;
+    return { alto: a, medio: 100 - a - b, bajo: b, indice: a - b, nombres, nps: esc.tipo !== '1-5' };
+  }
+
+  // ---------- Tipos de clientes: k-medias sobre los factores tipificados ----------
+  function kmedias(Z, k, semilla) {
+    const n = Z.length, d = Z[0].length;
+    let s = semilla; const azar = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const centros = [Z[Math.floor(azar() * n)]];
+    while (centros.length < k) {                                 // k-means++: centros iniciales separados
+      const dist = Z.map(z => Math.min(...centros.map(c => c.reduce((t, v, j) => t + (v - z[j]) ** 2, 0))));
+      let r = azar() * dist.reduce((a, b) => a + b, 0), i = 0;
+      while ((r -= dist[i]) > 0 && i < n - 1) i++;
+      centros.push(Z[i]);
+    }
+    let grupo = Array(n).fill(0), cs = centros.map(c => [...c]);
+    for (let it = 0; it < 50; it++) {
+      let cambio = false;
+      Z.forEach((z, i) => {
+        let mejor = 0, dm = Infinity;
+        cs.forEach((c, g) => { const dd = c.reduce((t, v, j) => t + (v - z[j]) ** 2, 0); if (dd < dm) { dm = dd; mejor = g; } });
+        if (grupo[i] !== mejor) { grupo[i] = mejor; cambio = true; }
+      });
+      cs = cs.map((c, g) => { const m = Z.filter((_, i) => grupo[i] === g); return m.length ? Array.from({ length: d }, (_, j) => media(m.map(z => z[j]))) : c; });
+      if (!cambio && it) break;
+    }
+    const sse = Z.reduce((t, z, i) => t + cs[grupo[i]].reduce((a, v, j) => a + (v - z[j]) ** 2, 0), 0);
+    return { grupo, centros: cs, sse };
+  }
+  function silueta(Z, grupo, k) {
+    const idx = Z.length > 400 ? Z.map((_, i) => i).filter(i => i % Math.ceil(Z.length / 400) === 0) : Z.map((_, i) => i);
+    const dist = (a, b) => Math.sqrt(a.reduce((t, v, j) => t + (v - b[j]) ** 2, 0));
+    return media(idx.map(i => {
+      const porG = Array.from({ length: k }, () => []);
+      idx.forEach(j => { if (j !== i) porG[grupo[j]].push(dist(Z[i], Z[j])); });
+      const a = porG[grupo[i]].length ? media(porG[grupo[i]]) : 0;
+      const b = Math.min(...porG.filter((_, g) => g !== grupo[i] && porG[g].length).map(media));
+      return Math.max(a, b) ? (b - a) / Math.max(a, b) : 0;
+    }));
+  }
+  function tipos(y, X, nombres) {
+    if (X.length < 2 || y.length < 30) return null;
+    const ms = X.map(media), ss = X.map(desv);
+    const Z = y.map((_, i) => X.map((c, j) => ss[j] ? (c[i] - ms[j]) / ss[j] : 0));
+    let mejor = null;
+    for (let k = 2; k <= 4; k++) {
+      const r = [1, 7, 42, 99, 2024].map(sem => kmedias(Z, k, sem)).sort((a, b) => a.sse - b.sse)[0];
+      if (new Set(r.grupo).size < k) continue;
+      r.k = k; r.sil = silueta(Z, r.grupo, k);
+      if (!mejor || r.sil > mejor.sil + 0.02) mejor = r;
+    }
+    if (!mejor) return null;
+    const grupos = Array.from({ length: mejor.k }, (_, g) => {
+      const ids = mejor.grupo.map((v, i) => v === g ? i : -1).filter(i => i >= 0);
+      const perfil = nombres.map((nm, j) => ({ nombre: nm, z: media(ids.map(i => Z[i][j])), media: media(ids.map(i => X[j][i])) }));
+      return { n: ids.length, pct: ids.length / y.length * 100, media: media(ids.map(i => y[i])), perfil };
+    }).sort((a, b) => b.media - a.media);
+    const claro = grupos[0].media - grupos[grupos.length - 1].media >= 0.3 * desv(y);
+    grupos.forEach((g, i) => {
+      const altos = [...g.perfil].sort((a, b) => b.z - a.z).filter(p => p.z > 0.3).slice(0, 2);
+      const bajos = [...g.perfil].sort((a, b) => a.z - b.z).filter(p => p.z < -0.3).slice(0, 2);
+      g.nombre = !claro ? `Tipo ${'ABCD'[i]}` : i === 0 ? 'Clientes contentos' : i === grupos.length - 1 ? 'Clientes descontentos' : 'Clientes intermedios';
+      g.destaca = altos.map(p => p.nombre); g.falla = bajos.map(p => p.nombre);
+    });
+    return { k: mejor.k, sil: mejor.sil, grupos, claro };
+  }
+
+  // ---------- Evolución en el tiempo (media del objetivo por mes) ----------
+  function aMes(v) {
+    let m;
+    if ((m = /^(\d{4})-(\d{2})/.exec(v))) return `${m[1]}-${m[2]}`;
+    if ((m = /^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/.exec(v))) { const a = m[3].length === 2 ? '20' + m[3] : m[3]; return `${a}-${m[2].padStart(2, '0')}`; }
+    return null;
+  }
+  function evolucion(y, fechas) {
+    const por = new Map();
+    fechas.forEach((f, i) => { const m = aMes(f || ''); if (!m) return; if (!por.has(m)) por.set(m, []); por.get(m).push(y[i]); });
+    const meses = [...por.entries()].filter(([, v]) => v.length >= 2).sort(([a], [b]) => a.localeCompare(b)).map(([mes, v]) => ({ mes, n: v.length, media: media(v) }));
+    if (meses.length < 3) return null;
+    const t = meses.map((_, i) => i), yy = meses.map(m => m.media);
+    const pend = correlacion(t, yy) * desv(yy) / (desv(t) || 1);
+    const r = regresion(yy, [t]);
+    return { meses, pendiente: pend, p: r ? r.p[1] : 1 };
+  }
+
+  // ---------- Mapa: media de cada factor en cada grupo ----------
+  function mapa(usadas, factores, X, seg) {
+    if (!seg) return null;
+    const grupos = seg.lista.slice(0, 8).map(g => g.grupo);
+    const vals = usadas.map(f => f[seg.nombre] || 'Sin dato');
+    return { segmento: seg.nombre, grupos, filas: factores.map((c, j) => {
+      const mg = media(X[j]), sg = desv(X[j]) || 1;
+      return { nombre: c, celdas: grupos.map(g => { const v = X[j].filter((_, i) => vals[i] === g); return { media: media(v), z: (media(v) - mg) / sg }; }) };
+    }) };
+  }
+
+  // ---------- Plan de mejora general ----------
+  function planGeneral(res) {
+    const esc = res.escala, obj = Datos.bonito(res.objetivo).toLowerCase();
+    const salud = Math.round((res.my - esc.min) / ((esc.max - esc.min) || 1) * 100);
+    const utiles = res.factores.filter(f => f.b > 0 && (f.sig || f.grupo !== 'Poca prioridad'));
+    const total = utiles.reduce((s, f) => s + f.ganancia, 0);
+    const nuevo = Math.min(esc.max, res.my + total);
+    const malos = [...res.factores].filter(f => f.grupo === 'Mejorar ya' || f.grupo === 'Vigilar' || f.grupo === 'Efecto negativo').sort((a, b) => b.ganancia - a.ganancia);
+    const buenos = res.factores.filter(f => f.grupo === 'Mantener y comunicar').sort((a, b) => b.beta - a.beta);
+    const segMalo = res.segmentos.find(s => s.p < 0.05);
+    const tipoMalo = res.tipos && res.tipos.claro ? res.tipos.grupos[res.tipos.grupos.length - 1] : null;
+    const veredicto = salud >= 80 ? 'Va muy bien' : salud >= 65 ? 'Va bien, pero hay margen' : salud >= 50 ? 'Aprobado justo' : 'Necesita mejorar';
+    const falla = malos.slice(0, 3).map(f => f.grupo === 'Efecto negativo'
+      ? `${Datos.bonito(f.nombre)}: cuanto más alto, peor ${obj}.`
+      : `${Datos.bonito(f.nombre)}: está al ${Math.round(f.desempeno * 100)} % de su nivel máximo y ${f.grupo === 'Mejorar ya' ? 'es de lo que más pesa' : 'algo influye'} en ${obj}.`);
+    if (segMalo) { const p = segMalo.lista[segMalo.lista.length - 1]; falla.push(`El grupo «${p.grupo}» (${Datos.bonito(segMalo.nombre).toLowerCase()}) es el que peor ${obj} tiene: ${f2(p.media)}.`); }
+    if (res.satis && res.satis.bajo >= 20) falla.push(`El ${Math.round(res.satis.bajo)} % son ${res.satis.nombres[2].split(' ')[0].toLowerCase()}.`);
+    if (res.evol && res.evol.p < 0.1 && res.evol.pendiente < 0) falla.push(`${Datos.bonito(res.objetivo)} va bajando con el tiempo: unos ${f2(-res.evol.pendiente)} puntos al mes.`);
+    const bien = buenos.map(f => `${Datos.bonito(f.nombre)}: pesa mucho y ya está en buen nivel (${Math.round(f.desempeno * 100)} %).`);
+    if (res.evol && res.evol.p < 0.1 && res.evol.pendiente > 0) bien.push(`${Datos.bonito(res.objetivo)} va subiendo con el tiempo.`);
+    const pasos = [];
+    if (malos[0]) pasos.push({ cuando: 'Ahora', que: `Arreglar ${Datos.bonito(malos[0].nombre).toLowerCase()}. Es lo que más sube ${obj} (+${f2(malos[0].ganancia)}).` });
+    if (malos[1]) pasos.push({ cuando: 'Después', que: `Mejorar ${malos.slice(1, 3).map(f => Datos.bonito(f.nombre).toLowerCase()).join(' y ')}.` });
+    if (segMalo) pasos.push({ cuando: 'En paralelo', que: `Acciones dirigidas al grupo «${segMalo.lista[segMalo.lista.length - 1].grupo}».` });
+    else if (tipoMalo && tipoMalo.falla.length) pasos.push({ cuando: 'En paralelo', que: `Recuperar a los clientes descontentos (${Math.round(tipoMalo.pct)} %), que fallan sobre todo en ${tipoMalo.falla.map(n => Datos.bonito(n).toLowerCase()).join(' y ')}.` });
+    if (buenos.length) pasos.push({ cuando: 'Siempre', que: `Comunicar ${buenos.slice(0, 2).map(f => Datos.bonito(f.nombre).toLowerCase()).join(' y ')} en las campañas: es lo que mejor funciona.` });
+    pasos.push({ cuando: 'Cada trimestre', que: 'Repetir este análisis con datos nuevos para comprobar si las mejoras funcionan.' });
+    return { salud, veredicto, total, nuevo, falla, bien, pasos, escala: esc };
   }
 
   return { ejecutar, f2 };
