@@ -10,8 +10,8 @@ const Anuncios = (() => {
 
   const FORMATOS = { vertical: { w: 1080, h: 1920, n: 'Reel o TikTok (9:16)' }, cuadrado: { w: 1080, h: 1080, n: 'Publicación (1:1)' }, horizontal: { w: 1920, h: 1080, n: 'YouTube o web (16:9)' } };
   const ESTILOS = {
-    marca: { fondo: ['#174a5d', '#0b2733'], acento: '#e7c27d', texto: '#ffffff', suave: '#c5d4d7', n: 'Azul y oro' },
-    claro: { fondo: ['#fbfaf6', '#ece6d6'], acento: '#b58a45', texto: '#123a4a', suave: '#5d6b70', n: 'Claro' },
+    marca: { fondo: ['#4b2aa8', '#1d1147'], acento: '#c8f560', texto: '#ffffff', suave: '#d4cdf2', n: 'Violeta y lima' },
+    claro: { fondo: ['#fbfaff', '#ebe6fa'], acento: '#6c3cf0', texto: '#2d1b69', suave: '#6b6880', n: 'Claro' },
     vivo: { fondo: ['#f47230', '#b8461a'], acento: '#fff1d6', texto: '#ffffff', suave: '#ffe0cc', n: 'Naranja' },
     noche: { fondo: ['#1d1830', '#09080f'], acento: '#8fd3ff', texto: '#ffffff', suave: '#b9c0d0', n: 'Noche' }
   };
@@ -22,8 +22,8 @@ const Anuncios = (() => {
     ruido: 'Habitación tranquila con la ventana cerrada', wifi: 'Alguien trabajando con el portátil en una terraza', envio: 'Un paquete llega a la puerta y se abre', web: 'Pantalla del móvil comprando en tres toques',
     producto: 'Primer plano del producto girando', otro: 'Plano del producto o del servicio en uso' };
 
-  let op = { marca: 'Tu marca', cta: '', formato: 'vertical', estilo: 'marca', musica: true };
-  let escenas = [], lienzo = null, ctx = null, raf = null, t0 = 0, pausa = false, tPausa = 0, grabando = false, cont = null, datos = null;
+  let op = { marca: 'Tu marca', cta: '', formato: 'vertical', estilo: 'marca', musica: true, modo: 'wrapped', paleta: 'elegante' };
+  let escH = [], escW = [], lienzo = null, ctx = null, raf = null, t0 = 0, pausa = false, tPausa = 0, grabando = false, cont = null, datos = null;
 
   // ---------- Escenas a partir de los resultados ----------
   function sector(r, extra) {
@@ -78,8 +78,16 @@ const Anuncios = (() => {
     c.beginPath(); c.arc(0, 0, r * 0.1, 0, Math.PI * 2); c.fillStyle = est.fondo[1]; c.fill();
     c.restore();
   }
-  function fotograma(c, t, W, H) {
-    const est = ESTILOS[op.estilo], act = escenas.filter(e => e.on), n = act.length, total = n * DUR;
+  const lista = () => op.modo === 'wrapped' ? escW : escH;
+  const activas = () => lista().filter(e => e.on);
+  function situar(t) {
+    const a = activas(); let ini = 0;
+    for (let k = 0; k < a.length; k++) { const d = (a[k].barras || 1) * DUR; if (t < ini + d || k === a.length - 1) return { e: a[k], k, ini, d, a }; ini += d; }
+    return null;
+  }
+  function fotograma(c, t, W, H) { return op.modo === 'wrapped' ? fotogramaW(c, t, W, H) : fotogramaH(c, t, W, H); }
+  function fotogramaH(c, t, W, H) {
+    const est = ESTILOS[op.estilo], act = escH.filter(e => e.on), n = act.length, total = n * DUR;
     const u = Math.min(W, H) / 1080, vertical = H > W;
     // Fondo con dos manchas de luz que se mueven despacio
     const g = c.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, est.fondo[0]); g.addColorStop(1, est.fondo[1]);
@@ -137,15 +145,254 @@ const Anuncios = (() => {
     return total;
   }
 
+
+  // ================= Vídeo tipo «Wrapped» =================
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const WPALS = {
+    elegante: { n: 'Elegante', fino: true, lista: [
+      { bg: '#0f1b2d', fg: '#ffffff', ac: '#d9b26f', ac2: '#8fa8c8' },
+      { bg: '#efe7da', fg: '#1b1b1b', ac: '#b4532a', ac2: '#0f1b2d' },
+      { bg: '#12372a', fg: '#ffffff', ac: '#e8d7a8', ac2: '#7fb59a' },
+      { bg: '#e9edf2', fg: '#0f1b2d', ac: '#2d4a7a', ac2: '#d9b26f' },
+      { bg: '#b4532a', fg: '#ffffff', ac: '#f3e3c3', ac2: '#0f1b2d' },
+      { bg: '#2b2440', fg: '#ffffff', ac: '#cdb8ff', ac2: '#d9b26f' }] },
+    marca: { n: 'Colores de la brújula', fino: true, lista: [
+      { bg: '#1d1147', fg: '#ffffff', ac: '#c8f560', ac2: '#b9a6ff' },
+      { bg: '#f4f1fb', fg: '#1d1147', ac: '#6c3cf0', ac2: '#c8f560' },
+      { bg: '#4b2aa8', fg: '#ffffff', ac: '#c8f560', ac2: '#e9e4fa' },
+      { bg: '#e9e4fa', fg: '#2d1b69', ac: '#4b2aa8', ac2: '#6c3cf0' },
+      { bg: '#2d1b69', fg: '#ffffff', ac: '#b9a6ff', ac2: '#c8f560' },
+      { bg: '#120c2c', fg: '#ffffff', ac: '#c8f560', ac2: '#6c3cf0' }] },
+    neon: { n: 'Neón (muy llamativo)', fino: false, lista: [
+      { bg: '#121212', fg: '#ffffff', ac: '#c8f560', ac2: '#ff4fa3' },
+      { bg: '#c8f560', fg: '#121212', ac: '#7b2ff7', ac2: '#ff4fa3' },
+      { bg: '#ff4fa3', fg: '#121212', ac: '#fff36b', ac2: '#7b2ff7' },
+      { bg: '#3d5afe', fg: '#ffffff', ac: '#ff7a1a', ac2: '#c8f560' },
+      { bg: '#ff7a1a', fg: '#121212', ac: '#3d5afe', ac2: '#fff36b' },
+      { bg: '#7b2ff7', fg: '#ffffff', ac: '#ff4fa3', ac2: '#c8f560' }] }
+  };
+  const PAL = () => (WPALS[op.paleta] || WPALS.elegante);
+  const GENERICAS = new Set(['hotel', 'tienda', 'producto', 'servicio', 'cliente', 'clientes', 'todo', 'experiencia', 'estancia', 'lugar', 'sitio']);
+  function crearWrapped(r, extra) {
+    const out = [], obj = b(r.objetivo), xDe = n => r.X[r.cfg.factores.indexOf(n)] || [];
+    const anio = r.evol ? r.evol.meses[r.evol.meses.length - 1].mes.slice(0, 4) : String(new Date().getFullYear());
+    out.push({ tipo: 'w-intro', on: true, anio, texto: 'Por qué venir, contado con datos' });
+    out.push({ tipo: 'w-num', on: true, kicker: `Este ${anio}`, numero: r.n, texto: 'clientes nos contaron su experiencia' });
+    const top = r.factores.filter(f => f.beta > 0 && !['Mejorar ya', 'Vigilar', 'Efecto negativo'].includes(f.grupo))
+      .map(f => ({ f, pa: Extras.pctAlto(xDe(f.nombre)), t: Extras.temaDe(f.nombre) })).filter(x => x.pa && x.pa.pct >= 25)
+      .sort((a, b2) => b2.pa.pct - a.pa.pct).slice(0, 3);
+    if (top.length >= 2) out.push({ tipo: 'w-top', on: true, barras: 2, texto: 'Lo que más les enamoró', items: top.map(x => ({ nombre: Datos.bonito(x.f.nombre), valor: `${Math.round(x.pa.pct)} %`, icono: x.t.icono, frase: x.pa.texto.includes('menciona') ? 'lo elogia' : 'le pone nota alta' })) });
+    const s = r.satis;
+    if (s && !s.nps && s.alto >= 50) out.push({ tipo: 'w-num', on: true, kicker: 'Y lo mejor', numero: Math.round(s.alto), sufijo: ' %', texto: 'salió satisfecho' });
+    else if (s && s.nps && s.alto >= 30) out.push({ tipo: 'w-num', on: true, kicker: 'Y lo mejor', numero: Math.round(s.alto), sufijo: ' %', texto: 'nos daría un 9 o un 10' });
+    else if (r.plan.salud >= 65) out.push({ tipo: 'w-num', on: true, kicker: 'Nota media', numero: r.my, decimales: 1, sufijo: ` / ${f2(r.escala.max, 0)}`, texto: `en ${r.n} opiniones` });
+    const tx = r.textos[0];
+    if (tx) {
+      const tallos = r.cfg.factores.map(n => norm(n).slice(0, 6));
+      const w = tx.alto.find(x => !GENERICAS.has(x.palabra) && !tallos.some(tl => x.palabra.startsWith(tl)));
+      if (w) out.push({ tipo: 'w-palabra', on: true, kicker: 'La palabra que más se repite', palabra: `«${w.palabra}»`, texto: `en el ${Math.round(w.pct)} % de las mejores opiniones` });
+    }
+    if (r.evol) {
+      const m = [...r.evol.meses].filter(x => x.n >= 3).sort((a, b2) => b2.media - a.media)[0];
+      if (m && m.media > r.my) out.push({ tipo: 'w-palabra', on: true, kicker: 'El mes en que más lo disfrutaron', palabra: MESES[Number(m.mes.slice(5, 7)) - 1] || m.mes, texto: `${obj} media de ${f2(m.media)}` });
+    }
+    const seg = r.segmentos.map(sg => ({ sg, g: sg.lista.filter(g => g.n >= 10 && !/^(no indicado|sin dato|otro|otros|na|n\/a|desconocido|-)$/i.test(String(g.grupo).trim()))[0] })).filter(x => x.g && x.g.media > r.my).sort((a, b2) => b2.g.media - a.g.media)[0];
+    if (seg) out.push({ tipo: 'w-palabra', on: true, kicker: 'Quienes mejor lo pasan', palabra: String(seg.g.grupo), texto: `${obj} media de ${f2(seg.g.media)} en ${seg.g.n} opiniones` });
+    const k = extra.comentarios;
+    if (k) {
+      const cand = r.usadas.map((f, i) => ({ t: String(f[k.columna] || '').trim(), y: r.y[i] }))
+        .filter(x => x.t.length >= 30 && x.t.length <= 140 && x.y >= r.my && !/(critica|queja|pero|aunque|mal|sucio)/.test(norm(x.t))).sort((a, b2) => b2.y - a.y || a.t.length - b2.t.length);
+      if (cand[0]) out.push({ tipo: 'w-cita', on: true, texto: cand[0].t, sub: 'Lo que dicen nuestros clientes' });
+    }
+    out.push({ tipo: 'w-resumen', on: true, barras: 2, texto: `Nuestro ${anio}` });
+    out.push({ tipo: 'w-cta', on: true, texto: '¿Te lo vas a perder?' });
+    return out;
+  }
+
+  const rebote = p => { p = Math.min(1, Math.max(0, p)); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+  function ajustar(c, texto, peso, tam, ancho, maxL) {
+    let t = tam, ls;
+    do { c.font = `${peso} ${t}px ${SANS}`; ls = lineas(c, texto, ancho); t *= 0.93; } while ((ls.length > maxL || ls.some(l => c.measureText(l).width > ancho)) && t > 18);
+    t /= 0.93; c.font = `${peso} ${t}px ${SANS}`;
+    return { ls, t };
+  }
+  function escribir(c, texto, x, y, ancho, peso, tam, color, maxL = 4, interlinea = 1.05) {
+    const { ls, t } = ajustar(c, texto, peso, tam, ancho, maxL);
+    c.fillStyle = color; c.textAlign = 'left'; c.textBaseline = 'top';
+    ls.forEach((l, i) => c.fillText(l, x, y + i * t * interlinea));
+    return ls.length * t * interlinea;
+  }
+  function estrella(c, x, y, r, rot) {
+    c.save(); c.translate(x, y); c.rotate(rot); c.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * 0.28 : r; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    c.closePath(); c.fill(); c.restore();
+  }
+  function formasFinas(c, k, pal, t, e, W, H, u) {
+    const v = k % 4, hz = W > H * 1.2, cx = hz ? W * 0.8 : W * 0.78, cy = hz ? H * 0.5 : H * 0.8, R0 = (hz ? 260 : 300) * u * e;
+    c.save(); c.lineCap = 'round';
+    if (v === 0) {
+      c.strokeStyle = pal.ac; c.lineWidth = 6 * u; c.beginPath(); c.arc(cx, cy, R0, 0, Math.PI * 2); c.stroke();
+      c.globalAlpha = 0.5; c.beginPath(); c.arc(cx + 40 * u * Math.sin(t * 0.7), cy - 30 * u, R0 * 0.7, 0, Math.PI * 2); c.stroke();
+      c.globalAlpha = 1; c.fillStyle = pal.ac2; c.beginPath(); c.arc(cx - R0 * 0.9, cy + R0 * 0.55, 26 * u * e, 0, Math.PI * 2); c.fill();
+    } else if (v === 1) {
+      c.strokeStyle = pal.ac; c.lineWidth = 5 * u; c.globalAlpha = 0.8;
+      for (let j = 0; j < 7; j++) { const y = cy - R0 + j * R0 * 0.32 + 10 * u * Math.sin(t + j); c.beginPath(); c.moveTo(cx - R0 * (0.4 + j * 0.08), y); c.lineTo(cx + R0, y); c.stroke(); }
+    } else if (v === 2) {
+      c.strokeStyle = pal.ac; c.lineWidth = 5 * u;
+      for (let j = 0; j < 4; j++) { c.globalAlpha = 1 - j * 0.2; c.beginPath(); c.arc(cx, cy, R0 * (0.35 + j * 0.22) + 6 * u * Math.sin(t * 1.6 + j), 0, Math.PI * 2); c.stroke(); }
+      c.globalAlpha = 1; c.fillStyle = pal.ac2; estrella(c, cx - R0 * 1.05, cy - R0 * 0.75, 40 * u * e, t * 0.5);
+    } else {
+      c.strokeStyle = pal.ac; c.lineWidth = 7 * u; c.beginPath(); c.arc(cx, cy, R0, Math.PI * (0.9 + 0.05 * Math.sin(t)), Math.PI * 2.1 * e); c.stroke();
+      c.fillStyle = pal.ac; c.beginPath(); c.arc(cx, cy, R0 * 0.18, 0, Math.PI * 2); c.fill();
+      c.fillStyle = pal.ac2; c.globalAlpha = 0.85; c.beginPath(); c.arc(cx - R0 * 0.8, cy - R0 * 0.8, 18 * u * e, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+  function formas(c, k, pal, t, ent, W, H, u) {
+    const v = k % 4, e = rebote(ent);
+    if (PAL().fino) return formasFinas(c, k, pal, t, e, W, H, u);
+    c.save();
+    if (W > H * 1.2) {                       // horizontal: las formas van en la parte derecha, lejos del texto
+      c.beginPath(); c.rect(W * 0.62, 0, W, H); c.clip();
+      if (v === 0) {
+        c.fillStyle = pal.ac; c.beginPath(); c.arc(W * 0.84 + 20 * u * Math.sin(t), H * 0.5, 300 * u * e, 0, Math.PI * 2); c.fill();
+        c.fillStyle = pal.ac2; c.beginPath(); c.arc(W * 0.68, H * 0.86, 110 * u * e, 0, Math.PI * 2); c.fill();
+      } else if (v === 1) {
+        c.translate(W * 0.81, H * 0.5); c.rotate(-0.35); c.fillStyle = pal.ac;
+        for (let j = -4; j <= 4; j++) { const y = j * 140 * u + ((t * 80 * u) % (140 * u)); c.fillRect(-260 * u * e, y, 520 * u * e, 64 * u); }
+      } else if (v === 2) {
+        c.strokeStyle = pal.ac; c.lineWidth = 30 * u;
+        for (let j = 0; j < 4; j++) { c.beginPath(); c.arc(W * 0.83, H * 0.58, (80 + j * 80 + 14 * Math.sin(t * 2 + j)) * u * e, 0, Math.PI * 2); c.stroke(); }
+        c.fillStyle = pal.ac2; estrella(c, W * 0.69, H * 0.22, 90 * u * e, t * 0.8);
+      } else {
+        c.fillStyle = pal.ac; estrella(c, W * 0.82, H * 0.5, 250 * u * e, -t * 0.5);
+        c.fillStyle = pal.ac2; c.beginPath(); c.ellipse(W * 0.7, H * 0.92, 200 * u * e, 110 * u * e, 0.3 + 0.1 * Math.sin(t), 0, Math.PI * 2); c.fill();
+      }
+      c.restore(); return;
+    }
+    if (W <= H * 1.2 && H < W * 1.2) { c.translate(W / 2, H); c.scale(0.7, 0.7); c.translate(-W / 2, -H); }   // cuadrado: formas más pequeñas
+    if (v === 0) {
+      c.fillStyle = pal.ac; c.beginPath(); c.arc(W * 0.92 + 30 * u * Math.sin(t), H * 0.86, 330 * u * e, 0, Math.PI * 2); c.fill();
+      c.fillStyle = pal.ac2; c.beginPath(); c.arc(W * 0.12, H * 0.93 + 20 * u * Math.cos(t * 1.3), 150 * u * e, 0, Math.PI * 2); c.fill();
+    } else if (v === 1) {
+      c.translate(W * 0.5, H * 0.92); c.rotate(-0.35); c.fillStyle = pal.ac;
+      for (let j = -6; j <= 6; j++) { const x = j * 150 * u + ((t * 90 * u) % (150 * u)); c.fillRect(x, -110 * u * e, 70 * u, 220 * u * e); }
+    } else if (v === 2) {
+      c.strokeStyle = pal.ac; c.lineWidth = 34 * u;
+      for (let j = 0; j < 4; j++) { c.beginPath(); c.arc(W * 0.05, H * 0.95, (120 + j * 95 + 18 * Math.sin(t * 2 + j)) * u * e, 0, Math.PI * 2); c.stroke(); }
+      c.fillStyle = pal.ac2; estrella(c, W * 0.86, H * 0.84, 120 * u * e, t * 0.8);
+    } else {
+      c.fillStyle = pal.ac; estrella(c, W * 0.85, H * 0.88, 230 * u * e, -t * 0.5);
+      c.fillStyle = pal.ac2; c.beginPath(); c.ellipse(W * 0.18, H * 0.97, 260 * u * e, 150 * u * e, 0.3 + 0.1 * Math.sin(t), 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+  function fotogramaW(c, t, W, H) {
+    const s = situar(t); if (!s) return;
+    const { e, k, ini, d, a } = s, u = Math.min(W, H) / 1080, vertical = H > W;
+    const LP = PAL().lista, pal = LP[k % LP.length], prev = LP[(k + LP.length - 1) % LP.length], lt = t - ini, fino = PAL().fino, P9 = fino ? 800 : 900;
+    // Transición: el color nuevo entra en un círculo que crece desde una esquina
+    const rv = k === 0 ? 1 : suave(lt / 0.45), cxr = k % 2 ? 0 : W, cyr = k % 2 ? H : 0;
+    c.fillStyle = prev.bg; c.fillRect(0, 0, W, H);
+    c.save(); c.beginPath(); c.arc(cxr, cyr, rv * Math.hypot(W, H) * 1.02, 0, Math.PI * 2); c.clip();
+    c.fillStyle = pal.bg; c.fillRect(0, 0, W, H);
+    formas(c, k, pal, t, Math.min(1, lt / 0.7), W, H, u);
+    // Barras de progreso
+    const m = 40 * u, hueco = 10 * u, totalD = a.reduce((x, y) => x + (y.barras || 1) * DUR, 0); let x0 = m;
+    a.forEach((y, j) => {
+      const bw = (W - 2 * m - hueco * (a.length - 1)) * ((y.barras || 1) * DUR) / totalD;
+      c.fillStyle = pal.fg; c.globalAlpha = 0.25; c.fillRect(x0, m, bw, 6 * u);
+      c.globalAlpha = 0.95; c.fillRect(x0, m, bw * (j < k ? 1 : j === k ? Math.min(1, lt / d) : 0), 6 * u); x0 += bw + hueco;
+    });
+    c.globalAlpha = 1;
+    c.font = `800 ${30 * u}px ${SANS}`; c.fillStyle = pal.fg; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(op.marca, m, m + 52 * u);
+    // Contenido
+    const ent = suave((lt - 0.2) / 0.5), sal = k < a.length - 1 ? 1 - suave((lt - (d - 0.3)) / 0.3) : 1;
+    c.globalAlpha = ent * sal; c.translate(0, (1 - ent) * 90 * u);
+    const X = 90 * u, ancho = W > H * 1.2 ? W * 0.56 : W - 180 * u, y0 = vertical ? H * 0.21 : H * 0.17;
+    const kicker = (txt, y) => escribir(c, txt, X, y, ancho, fino ? 600 : 800, 44 * u, pal.fg, 2);
+    if (e.tipo === 'w-intro') {
+      const ya = ajustar(c, e.anio, P9, (vertical ? 420 : 330) * u, ancho, 1); c.fillStyle = pal.ac; c.textAlign = 'left'; c.textBaseline = 'top';
+      c.fillText(e.anio, X - 12 * u, y0 + 60 * u);
+      escribir(c, op.marca, X, y0, ancho, 800, 50 * u, pal.fg, 1);
+      escribir(c, e.texto, X, y0 + 100 * u + ya.t, ancho, P9, 104 * u, pal.fg, 4);
+    } else if (e.tipo === 'w-num') {
+      const h = kicker(e.kicker, y0);
+      const v = e.numero * suave((lt - 0.3) / 1.1);
+      const num = (e.decimales ? f2(v, e.decimales) : Math.round(v).toLocaleString('es-ES')) + (e.sufijo === ' %' ? ' %' : '');
+      const r1 = ajustar(c, num, P9, (vertical ? 400 : 300) * u, ancho, 1);
+      c.fillStyle = pal.fg; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(num, X - 10 * u, y0 + h + 30 * u);
+      let y = y0 + h + 40 * u + r1.t;
+      if (e.sufijo && e.sufijo !== ' %') { y += escribir(c, e.sufijo.trim(), X, y, ancho, 800, 70 * u, pal.fg, 1); }
+      escribir(c, e.texto, X, y + 20 * u, ancho, 800, 82 * u, pal.fg, 3);
+    } else if (e.tipo === 'w-top') {
+      const h = kicker(e.texto, y0), fila = (vertical ? 230 : 170) * u;
+      e.items.forEach((it, j) => {
+        const pj = rebote(Math.min(1, Math.max(0, (lt - 0.5 - j * 0.55) / 0.45)));
+        if (pj <= 0) return;
+        const y = y0 + h + 60 * u + j * fila, esc_ = j === 0 ? 1.15 : 1;
+        c.save(); c.globalAlpha *= Math.min(1, pj); c.translate((1 - pj) * -200 * u, 0);
+        c.font = `${P9} ${110 * u * esc_}px ${SANS}`; c.fillStyle = pal.fg; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(`#${j + 1}`, X, y);
+        const xn = X + 200 * u * esc_;
+        escribir(c, `${it.icono} ${it.nombre}`, xn, y + 4 * u, ancho - (xn - X), P9, 70 * u * esc_, pal.fg, 1);
+        escribir(c, `${it.valor} ${it.frase}`, xn, y + 84 * u * esc_, ancho - (xn - X), 700, 42 * u, pal.fg, 1);
+        c.restore();
+      });
+    } else if (e.tipo === 'w-palabra') {
+      const h = kicker(e.kicker, y0);
+      const hp = escribir(c, e.palabra, X, y0 + h + 60 * u, ancho, P9, (vertical ? 200 : 160) * u, pal.fg, 2, 1);
+      escribir(c, e.texto, X, y0 + h + 100 * u + hp, ancho, 700, 56 * u, pal.fg, 3);
+    } else if (e.tipo === 'w-cita') {
+      c.font = `${P9} ${300 * u}px ${SERIF}`; c.fillStyle = pal.ac; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('“', X - 20 * u, y0 - 60 * u);
+      const hc = escribir(c, e.texto, X, y0 + 200 * u, ancho, 800, 84 * u, pal.fg, vertical ? 7 : 4, 1.12);
+      escribir(c, '— ' + e.sub, X, y0 + 240 * u + hc, ancho, 600, 40 * u, pal.fg, 1);
+    } else if (e.tipo === 'w-resumen') {
+      // Tarjeta final para compartir
+      const cw = Math.min(W - 120 * u, vertical ? W : 1100 * u), ch = vertical ? H * 0.56 : H * 0.8, cx0 = (W - cw) / 2, cy0 = vertical ? H * 0.19 : H * 0.12;
+      const pe = rebote(Math.min(1, Math.max(0, (lt - 0.15) / 0.6)));
+      c.save(); c.translate(W / 2, cy0 + ch / 2); c.scale(0.7 + 0.3 * pe, 0.7 + 0.3 * pe); c.translate(-W / 2, -(cy0 + ch / 2));
+      const C0 = LP[0], tarjetaBg = pal.bg === C0.bg ? LP[2].bg : C0.bg, tFg = pal.bg === C0.bg ? LP[2].fg : C0.fg, tAc = pal.bg === C0.bg ? LP[2].ac : C0.ac, tAc2 = pal.bg === C0.bg ? LP[2].ac2 : C0.ac2;
+      c.fillStyle = tarjetaBg; c.beginPath(); c.roundRect(cx0, cy0, cw, ch, 40 * u); c.fill();
+      const P = 60 * u, IX = cx0 + P, IW = cw - 2 * P; let y = cy0 + P;
+      y += escribir(c, op.marca, IX, y, IW, P9, 64 * u, tFg, 1) + 4 * u;
+      y += escribir(c, e.texto, IX, y, IW, 700, 40 * u, tAc, 1) + 36 * u;
+      const topE = a.find(x => x.tipo === 'w-top'), nums = a.filter(x => x.tipo === 'w-num'), pals = a.filter(x => x.tipo === 'w-palabra');
+      if (topE) {
+        y += escribir(c, 'LO MÁS VALORADO', IX, y, IW, 800, 30 * u, tAc2, 1) + 10 * u;
+        topE.items.forEach((it, j) => { y += escribir(c, `${j + 1}. ${it.nombre} · ${it.valor}`, IX, y, IW, 800, 52 * u, tFg, 1) + 8 * u; });
+        y += 26 * u;
+      }
+      const datosR = [...nums.map(x => [x.decimales ? f2(x.numero, x.decimales) + (x.sufijo || '') : Math.round(x.numero).toLocaleString('es-ES') + (x.sufijo || ''), x.texto]), ...pals.map(x => [x.palabra, x.kicker.toLowerCase()])].slice(0, vertical ? 5 : 3);
+      datosR.forEach(([v, txt]) => {
+        if (y > cy0 + ch - 120 * u) return;
+        escribir(c, v, IX, y, IW * 0.42, P9, 54 * u, tAc, 1);
+        escribir(c, txt, IX + IW * 0.45, y + 8 * u, IW * 0.55, 600, 32 * u, tFg, 2, 1.15);
+        y += 96 * u;
+      });
+      c.restore();
+    } else if (e.tipo === 'w-cta') {
+      const h = escribir(c, e.texto, X, y0 + 40 * u, ancho, P9, (vertical ? 150 : 120) * u, pal.fg, 4, 1);
+      escribir(c, op.marca, X, y0 + 100 * u + h, ancho, 800, 60 * u, pal.fg, 1);
+      const cta = op.cta || 'Descúbrenos', lat = 1 + 0.05 * Math.sin(lt * Math.PI * 3.3);
+      c.font = `${P9} ${50 * u}px ${SANS}`; const tw = c.measureText(cta).width + 120 * u, th = 120 * u, by = y0 + 260 * u + h;
+      c.save(); c.translate(X + tw / 2, by + th / 2); c.scale(lat, lat);
+      c.fillStyle = pal.fg; c.beginPath(); c.roundRect(-tw / 2, -th / 2, tw, th, th / 2); c.fill();
+      c.fillStyle = pal.bg; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(cta, 0, 3 * u); c.restore();
+    }
+    c.restore();
+    c.globalAlpha = 0.55; c.font = `600 ${22 * u}px ${SANS}`; c.fillStyle = pal.fg; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillText('Datos de clientes reales analizados con la Brújula de marketing', W / 2, H - 36 * u); c.globalAlpha = 1;
+  }
+
   // ---------- Animación de la vista previa ----------
-  const total = () => escenas.filter(e => e.on).length * DUR;
+  const total = () => activas().reduce((x, e) => x + (e.barras || 1) * DUR, 0);
   function bucle(ahora) {
     if (!lienzo) return;
     const T = total() || DUR;
     const t = Math.max(0, pausa ? tPausa : ((ahora - t0) / 1000));
     if (!grabando && !pausa && t >= T) t0 = ahora;
     fotograma(ctx, grabando ? Math.min(t, T - 0.001) : t % T, lienzo.width, lienzo.height);
-    const vt = grabando ? Math.min(t, T) : t % T, ii = Math.min(Math.floor(vt / DUR) + 1, escenas.filter(e => e.on).length);
+    const vt = grabando ? Math.min(t, T) : t % T, ii = (situar(vt)?.k ?? 0) + 1;
     cont.querySelector('[data-an-tiempo]').textContent = `${grabando ? '● Grabando · ' : ''}${f2(vt, 1)} s de ${f2(T, 1)} s · escena ${ii}`;
     raf = requestAnimationFrame(bucle);
   }
@@ -214,18 +461,18 @@ const Anuncios = (() => {
     setTimeout(() => rec.stop(), T * 1000 + 250);
   }
   function imagen() {
-    const act = escenas.filter(e => e.on), T = total();
+    const T = total();
     const ahora = pausa ? tPausa : ((performance.now() - t0) / 1000) % T;
-    const i = Math.min(act.length - 1, Math.floor(ahora / DUR));
+    const s_ = situar(ahora), i = s_.k;
     const c2 = document.createElement('canvas'); c2.width = lienzo.width; c2.height = lienzo.height;
-    fotograma(c2.getContext('2d'), i * DUR + DUR * 0.7, c2.width, c2.height);
+    fotograma(c2.getContext('2d'), s_.ini + s_.d * 0.85, c2.width, c2.height);
     c2.toBlob(bl => { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = `imagen-escena-${i + 1}-${op.formato}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); avisar(`Imagen de la escena ${i + 1} descargada`); }, 'image/png');
   }
   let avisar = (t) => console.log(t);
 
   // ---------- Guion, textos y calendario ----------
   function guion(r) {
-    const act = escenas.filter(e => e.on), datos_ = act.filter(e => e.tipo === 'dato'), cita = act.find(e => e.tipo === 'cita');
+    const act = escH.filter(e => e.on), datos_ = act.filter(e => e.tipo === 'dato'), cita = act.find(e => e.tipo === 'cita');
     const l = []; let s = 0; const tramo = d => { const a = s; s += d; return `${a}-${s} s`; };
     l.push({ t: tramo(3), plano: 'Plano general llamativo del lugar o del producto', pantalla: '¿Qué es lo que más valoran nuestros clientes?', voz: 'Hemos preguntado a nuestros clientes qué es lo que más valoran.' });
     datos_.slice(0, 2).forEach(d => l.push({ t: tramo(4), plano: PLANOS[d.tema] || PLANOS.otro, pantalla: `${d.decimales ? f2(d.numero, d.decimales) : d.numero}${d.sufijo === '%' ? ' %' : d.sufijo || ''} ${d.texto}`, voz: `${d.decimales ? f2(d.numero, d.decimales) : d.numero}${d.sufijo === '%' ? ' por ciento' : ''} ${d.texto}.` }));
@@ -234,7 +481,7 @@ const Anuncios = (() => {
     return l;
   }
   function textos(r, sec) {
-    const ds = escenas.filter(e => e.on && e.tipo === 'dato'), d0 = ds[0], d1 = ds[1];
+    const ds = escH.filter(e => e.on && e.tipo === 'dato'), d0 = ds[0], d1 = ds[1];
     const tags = [...new Set([...sec.tags, ...ds.map(d => '#' + norm(Datos.bonito(d.factor || '')).replace(/[^a-z0-9]/g, '')).filter(x => x.length > 2), '#opinionesreales'])].slice(0, 8).join(' ');
     const fr = d => `${d.decimales ? f2(d.numero, d.decimales) : d.numero}${d.sufijo === '%' ? ' %' : d.sufijo || ''} ${d.texto}`;
     return [
@@ -244,7 +491,7 @@ const Anuncios = (() => {
     ];
   }
   function calendario(r, extra) {
-    const ds = escenas.filter(e => e.on && e.tipo === 'dato'), d = k => ds[k % Math.max(1, ds.length)];
+    const ds = escH.filter(e => e.on && e.tipo === 'dato'), d = k => ds[k % Math.max(1, ds.length)];
     const flojo = r.factores.filter(f => f.grupo === 'Mejorar ya').sort((a, b2) => b2.ganancia - a.ganancia)[0];
     const fr = x => x ? b(x.factor || x.texto) : 'la experiencia';
     return [
@@ -260,7 +507,7 @@ const Anuncios = (() => {
     cont = c; datos = { r, extra }; avisar = opciones.avisar || avisar;
     const sec = sector(r, extra);
     if (!op.cta || op._auto) { op.cta = sec.cta; op._auto = true; }
-    escenas = crearEscenas(r, extra);
+    escH = crearEscenas(r, extra); escW = crearWrapped(r, extra);
     c.innerHTML = `<div class="an-cuerpo">
       <article class="tarjeta an-vista" data-no-imprimir>
         <div class="an-lienzo"><canvas data-an-lienzo aria-label="Vista previa del vídeo"></canvas></div>
@@ -270,14 +517,16 @@ const Anuncios = (() => {
         <article class="tarjeta">
           <h3>Tu vídeo</h3>
           <div class="an-campos">
+            <label>Tipo de vídeo<select data-an="modo"><option value="wrapped"${op.modo === 'wrapped' ? ' selected' : ''}>Resumen del año (tipo Wrapped)</option><option value="historia"${op.modo === 'historia' ? ' selected' : ''}>Historia elegante</option></select></label>
+            <label>Formato<select data-an="formato">${Object.entries(FORMATOS).map(([k, v]) => `<option value="${k}"${k === op.formato ? ' selected' : ''}>${v.n}</option>`).join('')}</select></label>
             <label>Nombre de la marca<input type="text" data-an="marca" value="${esc(op.marca)}" maxlength="40"></label>
             <label>Llamada a la acción<input type="text" data-an="cta" value="${esc(op.cta)}" maxlength="30"></label>
-            <label>Formato<select data-an="formato">${Object.entries(FORMATOS).map(([k, v]) => `<option value="${k}"${k === op.formato ? ' selected' : ''}>${v.n}</option>`).join('')}</select></label>
-            <label>Estilo<select data-an="estilo">${Object.entries(ESTILOS).map(([k, v]) => `<option value="${k}"${k === op.estilo ? ' selected' : ''}>${v.n}</option>`).join('')}</select></label>
+            <label data-caja-paleta${op.modo === 'wrapped' ? '' : ' hidden'}>Colores<select data-an="paleta">${Object.entries(WPALS).map(([k, v]) => `<option value="${k}"${k === op.paleta ? ' selected' : ''}>${v.n}</option>`).join('')}</select></label>
+            <label data-caja-estilo${op.modo === 'wrapped' ? ' hidden' : ''}>Estilo<select data-an="estilo">${Object.entries(ESTILOS).map(([k, v]) => `<option value="${k}"${k === op.estilo ? ' selected' : ''}>${v.n}</option>`).join('')}</select></label>
           </div>
           <label class="an-check"><input type="checkbox" data-an="musica"${op.musica ? ' checked' : ''}> Añadir música de fondo (se crea en el navegador, sin derechos de autor)</label>
           <div class="botones" style="margin-top:14px"><button type="button" class="boton boton-marca" data-an-grabar>⬇ Descargar vídeo</button><button type="button" class="boton boton-suave" data-an-imagen>🖼 Imagen de esta escena</button></div>
-          <p class="ayuda" style="margin:10px 0 0">El vídeo se graba en tiempo real (${f2(total(), 1)} s): no cambies de pestaña mientras tanto. Sale en MP4 si el navegador lo permite y si no en WebM.</p>
+          <p class="ayuda" style="margin:10px 0 0">El vídeo se graba en tiempo real (<span data-an-dur>${f2(total(), 1)}</span> s): no cambies de pestaña mientras tanto. Sale en MP4 si el navegador lo permite y si no en WebM.</p>
         </article>
         <article class="tarjeta"><h3>Escenas</h3><p class="ayuda">Salen de tus resultados. Puedes quitar escenas o cambiar el texto.</p><div class="an-escenas" data-an-escenas></div>
           <p class="ayuda" style="margin:10px 0 0">⚠ Publica solo datos y opiniones reales. Si una cita es un resumen y no las palabras del cliente, cámbiala o quítala.</p></article>
@@ -292,6 +541,8 @@ const Anuncios = (() => {
       const k = inp.dataset.an; op[k] = inp.type === 'checkbox' ? inp.checked : inp.value;
       if (k === 'cta') op._auto = false;
       if (k === 'formato') ponerFormato();
+      if (k === 'modo') { c.querySelector('[data-caja-estilo]').hidden = op.modo === 'wrapped'; c.querySelector('[data-caja-paleta]').hidden = op.modo !== 'wrapped'; pintarEscenas(); t0 = performance.now(); tPausa = 0; }
+      c.querySelector('[data-an-dur]').textContent = f2(total(), 1);
       pintarTextos(); if (pausa) fotograma(ctx, tPausa, lienzo.width, lienzo.height);
     }));
     c.querySelector('[data-an-play]').addEventListener('click', e => {
@@ -309,11 +560,13 @@ const Anuncios = (() => {
     }));
   }
   function pintarEscenas() {
-    const NOM = { gancho: 'Inicio', dato: 'Dato', cita: 'Opinión', cierre: 'Cierre' };
-    const caja = cont.querySelector('[data-an-escenas]');
-    caja.innerHTML = escenas.map((e, i) => `<div class="an-escena"><label class="an-check"><input type="checkbox" data-esc-on="${i}"${e.on ? ' checked' : ''}${e.tipo === 'cierre' ? ' disabled' : ''}><b>${i + 1}. ${NOM[e.tipo]}</b>${e.tipo === 'dato' ? ` <span class="etiqueta-t">${e.decimales ? f2(e.numero, e.decimales) : e.numero}${e.sufijo === '%' ? ' %' : e.sufijo}</span>` : ''}</label>
-      ${e.tipo === 'cierre' ? '<small>Marca y llamada a la acción</small>' : `<input type="text" data-esc-txt="${i}" value="${esc(e.texto)}" aria-label="Texto de la escena ${i + 1}">`}</div>`).join('');
-    caja.querySelectorAll('[data-esc-on]').forEach(x => x.addEventListener('change', () => { escenas[+x.dataset.escOn].on = x.checked; t0 = performance.now(); pintarTextos(); }));
+    const NOM = { gancho: 'Inicio', dato: 'Dato', cita: 'Opinión', cierre: 'Cierre', 'w-intro': 'Portada', 'w-num': 'Cifra', 'w-top': 'Top 3', 'w-palabra': 'Récord', 'w-cita': 'Opinión', 'w-resumen': 'Resumen para compartir', 'w-cta': 'Cierre' };
+    const caja = cont.querySelector('[data-an-escenas]'), escenas = lista();
+    const etq = e => e.tipo === 'dato' || e.tipo === 'w-num' ? `${e.decimales ? f2(e.numero, e.decimales) : e.numero.toLocaleString('es-ES')}${e.sufijo === '%' ? ' %' : e.sufijo || ''}` : e.tipo === 'w-palabra' ? e.palabra : e.tipo === 'w-top' ? e.items.map(x => x.nombre).join(' · ') : '';
+    const fija = e => e.tipo === 'cierre' || e.tipo === 'w-cta';
+    caja.innerHTML = escenas.map((e, i) => `<div class="an-escena"><label class="an-check"><input type="checkbox" data-esc-on="${i}"${e.on ? ' checked' : ''}${fija(e) ? ' disabled' : ''}><b>${i + 1}. ${NOM[e.tipo]}</b>${etq(e) ? ` <span class="etiqueta-t">${esc(etq(e))}</span>` : ''}</label>
+      ${e.tipo === 'cierre' ? '<small>Marca y llamada a la acción</small>' : e.tipo === 'w-top' || e.tipo === 'w-resumen' ? '<small>Se rellena solo con tus datos</small>' : `<input type="text" data-esc-txt="${i}" value="${esc(e.texto)}" aria-label="Texto de la escena ${i + 1}">`}</div>`).join('');
+    caja.querySelectorAll('[data-esc-on]').forEach(x => x.addEventListener('change', () => { escenas[+x.dataset.escOn].on = x.checked; t0 = performance.now(); pintarTextos(); cont.querySelector('[data-an-dur]').textContent = f2(total(), 1); }));
     caja.querySelectorAll('[data-esc-txt]').forEach(x => x.addEventListener('input', () => { escenas[+x.dataset.escTxt].texto = x.value; pintarTextos(); }));
   }
   function pintarTextos() {
@@ -325,5 +578,8 @@ const Anuncios = (() => {
     cont.querySelector('[data-an-cal]').innerHTML = `<thead><tr><th></th><th>Lunes · reel</th><th>Miércoles · publicación</th><th>Viernes · historia</th></tr></thead><tbody>${calendario(r, extra).map(f => `<tr>${f.map((x, i) => i ? `<td>${esc(x)}</td>` : `<td><b>${x}</b></td>`).join('')}</tr>`).join('')}</tbody>`;
   }
 
-  return { pintar, arrancar, parar, escenas: () => escenas };
+  // Un fotograma suelto como imagen (para pruebas y miniaturas)
+  function cuadro(t, w, h) { const c2 = document.createElement('canvas'); c2.width = w || lienzo.width; c2.height = h || lienzo.height; fotograma(c2.getContext('2d'), t, c2.width, c2.height); return c2.toDataURL('image/jpeg', 0.85); }
+
+  return { pintar, arrancar, parar, escenas: () => lista(), op: () => op, total, situar, cuadro };
 })();
