@@ -24,7 +24,16 @@ La aplicación funciona como un panel: a la izquierda hay un menú con las secci
 - **Simulador «¿y si mejoro…?»**: se mueve la media de cada factor y se ve el objetivo previsto.
 - **Calculadora de metas**: se elige a qué nota se quiere llegar y reparte la mejora entre los factores que más influyen. Copia los objetivos con fecha e indicador.
 - **Ideas de marketing**: acciones concretas para arreglar lo que falla, mensajes para redes con los porcentajes reales de los datos, campañas para el peor grupo y una plantilla para responder a los clientes críticos.
-- **Anuncios y vídeos**: hay dos tipos de vídeo. El **resumen del año (tipo Wrapped)** cuenta con datos por qué venir: cuántos clientes opinaron, el top 3 de lo más valorado, el porcentaje de satisfechos, la palabra que más se repite, el mejor mes, el grupo que mejor lo pasa, una opinión y una tarjeta final para compartir. Tiene tres juegos de colores (elegante, colores de la brújula y neón). La **historia elegante** es más corta. En los dos casos se crea un vídeo animado de unos 15-20 segundos con los puntos fuertes de los datos (porcentajes reales, satisfechos y una opinión de cliente), con música generada en el navegador, en formato reel o TikTok, cuadrado u horizontal y con cuatro estilos. Se descarga en MP4 (o WebM) y cada escena se puede bajar como imagen. Además da un guion para grabar un reel (planos, texto en pantalla y voz), textos para Instagram, TikTok e historias con hashtags y un calendario de publicaciones de 4 semanas.
+
+**Promoción**
+- **Vídeos para redes**: se elige la red (TikTok, Instagram Reels, YouTube Shorts, publicación cuadrada o YouTube horizontal) y la app ajusta el formato, avisa de la duración ideal, enseña las zonas que tapan los botones de la app y da el texto, el título y los hashtags de esa red, con las horas en que suele funcionar publicar. Hay dos tipos de vídeo: el **resumen del año (tipo Wrapped)** y la **historia elegante**. Se pueden poner **fotos y vídeos propios de fondo**, **texto palabra a palabra** como los subtítulos de TikTok y una **versión corta**. La música puede ser una de las cinco creadas en el navegador (sin derechos de autor) o **tu canción**: la app detecta su ritmo y cambia de escena en cada compás, y se puede elegir desde qué segundo empieza y el volumen. También da un guion para grabar un reel y un calendario de 4 semanas.
+- **Wrapped del cliente**: crea un enlace con la marca del negocio. Cada cliente responde unas preguntas rápidas (noches o visitas, con quién vino, lo que más le gustó, su momento favorito y su nota) y le sale su propio vídeo tipo Wrapped, con una «personalidad viajera», para descargarlo o compartirlo directamente en sus historias. Las respuestas no se envían a ningún sitio. También descarga un cartel con QR para el enlace.
+- **Bot de reseñas**: se pegan reseñas de Google, TripAdvisor o Booking (o se cargan las del archivo). Las clasifica en positivas, mixtas o negativas, detecta los temas que gustan y los que se critican, el idioma (español o inglés) y las **urgentes** (chinches, intoxicaciones, robos…). Escribe una respuesta personalizada para cada una, con tono cercano o formal, que se puede editar y copiar. Tiene filtros y un resumen de lo que más se critica.
+- **QR para reseñas**: se pega el enlace de reseñas de Google o TripAdvisor y sale un cartel A4, una tarjeta de mesa, una pegatina o solo el QR, listo para imprimir. El QR se genera en el navegador. También prepara el mensaje para pedir reseñas por WhatsApp.
+- **Tu marca y merchandising**: nombre, eslogan (con ideas sacadas de los datos), logo y colores, que se usan en toda la app, e **ideas de merchandising** sacadas de los datos: el producto estrella según el punto fuerte, regalos para los que repiten, una edición con un artista canario, un pack para el grupo que mejor lo pasa…
+- **Música de fondo**: el botón 🎵 de arriba pone una música suave mientras se usa la web.
+
+**App instalable**: la brújula se puede instalar en el móvil o en el ordenador con su icono (botón «📲 Instalar la app» o, en el iPhone, Compartir → «Añadir a pantalla de inicio») y funciona sin internet.
 
 **Clientes**
 - **Tipos de clientes** con k-medias (de 2 a 4 grupos, elegidos por la silueta) y el perfil de cada tipo.
@@ -37,7 +46,7 @@ La aplicación funciona como un panel: a la izquierda hay un menú con las secci
 - **Explorar los datos**: tabla con buscador, orden por columnas y descarga de las filas.
 - **Ajustes**: objetivo, factores, grupos, comentarios y fecha, detectados de forma automática.
 
-**Asistente virtual**: un chat que responde preguntas sobre el análisis («¿qué tengo que mejorar?», «¿cómo va la comida?», «¿qué campañas hago?», «¿qué hace falta para llegar a 4,2?», «hazme un vídeo», «llévame a la matriz», «¿qué es el p-valor?»). Funciona con reglas de palabras clave, se le puede dictar la pregunta con el micrófono y puede leer las respuestas en voz alta.
+**Asistente virtual**: un chat que responde preguntas sobre el análisis («¿qué tengo que mejorar?», «¿cómo va la comida?», «¿qué campañas hago?», «¿qué hace falta para llegar a 4,2?», «hazme un vídeo para TikTok», «quiero responder reseñas», «llévame a la matriz», «¿qué es el p-valor?»). Funciona con reglas de palabras clave, se le puede dictar la pregunta con el micrófono y puede leer las respuestas en voz alta.
 
 ## Qué datos sirven
 
@@ -67,15 +76,23 @@ Para probarla en el ordenador sin publicarla, hay que abrirla con un servidor lo
 
 ```
 index.html                     página de la aplicación
+cliente.html, cliente.js       página del Wrapped del cliente (la que abren los clientes)
 estilo.css                     diseño (modo claro y oscuro)
 datos.js                       lectura de CSV y Excel y detección del tipo de columna
 estadistica.js                 media, correlación, regresión múltiple, distribuciones t y F, ANOVA
 analisis.js                    matriz de prioridades, ganancias, grupos, comentarios y diagnóstico
 extras.js                      metas, ideas de marketing, temas y tono, cara a cara, calidad y fiabilidad
 graficos.js                    gráficos en SVG con recuadros informativos
-anuncios.js                    vídeo animado, imágenes, guion, textos y calendario para redes
+musica.js                      músicas generadas con Web Audio, canción propia con detección del ritmo
+marca.js                       kit de la marca e ideas de merchandising
+qr.js                          generador de códigos QR
+anuncios.js                    vídeos para TikTok, Reels y Shorts, guion, textos y calendario
+resenas.js                     bot de reseñas: clasificación y respuestas
+promo.js                       carteles con QR y enlace del Wrapped del cliente
 app.js                         interfaz: menú, secciones, filtro y exportación
 asistente.js                   asistente virtual con voz
+manifest.webmanifest, sw.js    lo que hace que se pueda instalar y funcione sin internet
+icono-*.png                    iconos de la app
 opiniones_hotel.csv            ejemplo real
 encuesta_tienda_inventada.csv  ejemplo inventado
 ```

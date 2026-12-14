@@ -15,14 +15,24 @@ const Anuncios = (() => {
     vivo: { fondo: ['#f47230', '#b8461a'], acento: '#fff1d6', texto: '#ffffff', suave: '#ffe0cc', n: 'Naranja' },
     noche: { fondo: ['#1d1830', '#09080f'], acento: '#8fd3ff', texto: '#ffffff', suave: '#b9c0d0', n: 'Noche' }
   };
-  const DUR = 2.4;                                   // segundos por escena (un compás a 100 ppm)
+  let DUR = 2.4;                                     // segundos por escena (un compás; con tu canción, un compás de su ritmo)
+  // Cada red tiene su formato, su duración ideal y las zonas que tapan los botones de la app
+  const REDES = {
+    tiktok: { n: 'TikTok', formato: 'vertical', max: 60, ideal: '15 a 30 s', zonas: [[0, 0.8, 1, 0.2, 'descripción y música'], [0.86, 0.38, 0.14, 0.42, 'botones']], horas: 'de martes a jueves, entre las 18:00 y las 21:00', consejo: 'El primer segundo decide si la gente se queda: empieza con la cifra más fuerte.', tags: ['#fyp', '#parati'] },
+    reels: { n: 'Instagram Reels', formato: 'vertical', max: 90, ideal: '15 a 30 s', zonas: [[0, 0.82, 1, 0.18, 'descripción'], [0, 0, 1, 0.07, 'cabecera'], [0.86, 0.45, 0.14, 0.37, 'botones']], horas: 'entre las 11:00 y las 13:00 o entre las 19:00 y las 21:00', consejo: 'Elige una portada clara: es lo que se ve en tu perfil.', tags: ['#reels', '#reelsinstagram'] },
+    shorts: { n: 'YouTube Shorts', formato: 'vertical', max: 60, ideal: '20 a 45 s', zonas: [[0, 0.83, 1, 0.17, 'título y canal'], [0.86, 0.42, 0.14, 0.4, 'botones']], horas: 'entre las 12:00 y las 15:00 o entre las 19:00 y las 22:00', consejo: 'El título cuenta mucho para que te encuentren: di qué es y dónde.', tags: ['#shorts'] },
+    post: { n: 'Publicación de Instagram (1:1)', formato: 'cuadrado', max: 60, ideal: '10 a 20 s', zonas: [], horas: 'entre las 11:00 y las 13:00', consejo: 'Funciona bien como primera imagen de un carrusel.', tags: [] },
+    youtube: { n: 'YouTube o web (16:9)', formato: 'horizontal', max: 600, ideal: '30 a 60 s', zonas: [], horas: 'por la tarde, entre las 17:00 y las 20:00', consejo: 'Úsalo también en la web o en la pantalla de recepción.', tags: [] }
+  };
   const SERIF = '"DM Serif Display", Georgia, serif', SANS = 'Inter, system-ui, Arial, sans-serif';
   const PLANOS = { comida: 'Plano cenital de un plato emplatándose', limpieza: 'La cámara avanza despacio por una habitación impecable', personal: 'El equipo saluda a cámara', habitacion: 'Cama recién hecha con luz natural',
     precio: 'Lista de todo lo que incluye apareciendo en pantalla', ubicacion: 'Paseo desde la puerta hasta la playa o el centro', instalaciones: 'Piscina o instalaciones a cámara lenta', animacion: 'Actividad en grupo con gente riendo',
     ruido: 'Habitación tranquila con la ventana cerrada', wifi: 'Alguien trabajando con el portátil en una terraza', envio: 'Un paquete llega a la puerta y se abre', web: 'Pantalla del móvil comprando en tres toques',
     producto: 'Primer plano del producto girando', otro: 'Plano del producto o del servicio en uso' };
 
-  let op = { marca: 'Tu marca', cta: '', formato: 'vertical', estilo: 'marca', musica: true, modo: 'wrapped', paleta: 'elegante' };
+  let op = { cta: '', red: 'tiktok', formato: 'vertical', estilo: 'marca', musica: 'alegre', modo: 'wrapped', paleta: 'elegante', subtitulos: true, corta: false, zonas: true, ritmo: true, desde: 0, vol: 1 };
+  let medios = [];                                    // fotos y vídeos propios: { tipo, el }
+  const marcaN = () => (Marca.get().nombre || 'Tu marca');
   let escH = [], escW = [], lienzo = null, ctx = null, raf = null, t0 = 0, pausa = false, tPausa = 0, grabando = false, cont = null, datos = null;
 
   // ---------- Escenas a partir de los resultados ----------
@@ -33,10 +43,11 @@ const Anuncios = (() => {
     if (temas.includes('comida')) return { cta: 'Reserva tu mesa', tags: ['#restaurante', '#gastronomia', '#comida'] };
     return { cta: 'Descúbrenos', tags: ['#clientesfelices', '#calidad'] };
   }
-  function crearEscenas(r, extra) {
+  function crearEscenas(r, extra) { const l = crearEscenas0(r, extra); const d = l.find(e => e.tipo === 'dato'); if (d) d.corta = true; return l; }
+  function crearEscenas0(r, extra) {
     const out = [];
     const xDe = n => r.X[r.cfg.factores.indexOf(n)] || [];
-    out.push({ tipo: 'gancho', on: true, texto: '¿Qué es lo que más valoran nuestros clientes?', sub: `Lo dicen ${r.n} opiniones reales` });
+    out.push({ tipo: 'gancho', on: true, corta: true, texto: '¿Qué es lo que más valoran nuestros clientes?', sub: `Lo dicen ${r.n} opiniones reales` });
     const fuertes = r.factores.filter(f => f.beta > 0 && !['Mejorar ya', 'Vigilar', 'Efecto negativo'].includes(f.grupo) && (f.grupo === 'Mantener y comunicar' || f.sig || f.desempeno >= r.cortes.nivel))
       .map(f => ({ f, pa: Extras.pctAlto(xDe(f.nombre)), t: Extras.temaDe(f.nombre) })).filter(x => x.pa && x.pa.pct >= 30)
       .sort((a, b2) => (b2.f.grupo === 'Mantener y comunicar') - (a.f.grupo === 'Mantener y comunicar') || b2.pa.pct - a.pa.pct).slice(0, 3);
@@ -52,7 +63,7 @@ const Anuncios = (() => {
         .filter(x => x.t.length >= 30 && x.t.length <= 150 && x.y >= r.my && !/(critica|queja|pero|aunque|mal|sucio)/.test(norm(x.t))).sort((a, b2) => b2.y - a.y || a.t.length - b2.t.length);
       if (cand[0]) out.push({ tipo: 'cita', on: true, texto: cand[0].t, sub: 'Lo que dicen nuestros clientes' });
     }
-    out.push({ tipo: 'cierre', on: true });
+    out.push({ tipo: 'cierre', on: true, corta: true });
     return out;
   }
 
@@ -78,8 +89,39 @@ const Anuncios = (() => {
     c.beginPath(); c.arc(0, 0, r * 0.1, 0, Math.PI * 2); c.fillStyle = est.fondo[1]; c.fill();
     c.restore();
   }
+  // ---------- Fotos y vídeos propios de fondo (con zoom lento) ----------
+  function dibujarMedio(c, m, W, H, p) {
+    const el = m.el, sw = el.videoWidth || el.naturalWidth, sh = el.videoHeight || el.naturalHeight;
+    if (!sw || !sh) return false;
+    const z = Math.max(W / sw, H / sh) * (1.04 + 0.08 * Math.min(1, Math.max(0, p))), dw = sw * z, dh = sh * z;
+    c.drawImage(el, (W - dw) / 2 + (p - 0.5) * 0.03 * W, (H - dh) / 2, dw, dh);
+    return true;
+  }
+  // ---------- Texto que aparece palabra a palabra, con la palabra actual resaltada (estilo TikTok) ----------
+  function escribirW(c, texto, x, y, ancho, peso, tam, color, maxL = 4, il = 1.05, lt = 99, ac = color, bg = '#000') {
+    if (!op.subtitulos) return escribir(c, texto, x, y, ancho, peso, tam, color, maxL, il);
+    const { ls, t } = ajustar(c, texto, peso, tam, ancho, maxL);
+    const n = ls.join(' ').split(/\s+/).length, vel = Math.min(0.2, 1.3 / Math.max(1, n)), ini = 0.3, sp = c.measureText(' ').width;
+    c.textAlign = 'left'; c.textBaseline = 'top';
+    let k = 0;
+    ls.forEach((l, li) => {
+      let xx = x; const yy = y + li * t * il;
+      l.split(' ').forEach(w => {
+        const tw = c.measureText(w).width, ti = ini + k * vel, p = (lt - ti) / 0.2;
+        if (p > 0) {
+          const sc = Math.max(0.01, Math.min(1.06, rebote(Math.min(1, p)))), actual = lt - ti < vel * 1.6 && k < n;
+          c.save(); c.translate(xx + tw / 2, yy + t / 2); c.scale(sc, sc);
+          if (actual) { const pd = t * 0.14; c.fillStyle = ac; c.beginPath(); c.roundRect(-tw / 2 - pd, -t * 0.56, tw + 2 * pd, t * 1.12, t * 0.18); c.fill(); c.fillStyle = bg; }
+          else c.fillStyle = color;
+          c.fillText(w, -tw / 2, -t / 2); c.restore();
+        }
+        xx += tw + sp; k++;
+      });
+    });
+    return ls.length * t * il;
+  }
   const lista = () => op.modo === 'wrapped' ? escW : escH;
-  const activas = () => lista().filter(e => e.on);
+  const activas = () => lista().filter(e => e.on && (!op.corta || e.corta));
   function situar(t) {
     const a = activas(); let ini = 0;
     for (let k = 0; k < a.length; k++) { const d = (a[k].barras || 1) * DUR; if (t < ini + d || k === a.length - 1) return { e: a[k], k, ini, d, a }; ini += d; }
@@ -87,11 +129,12 @@ const Anuncios = (() => {
   }
   function fotograma(c, t, W, H) { return op.modo === 'wrapped' ? fotogramaW(c, t, W, H) : fotogramaH(c, t, W, H); }
   function fotogramaH(c, t, W, H) {
-    const est = ESTILOS[op.estilo], act = escH.filter(e => e.on), n = act.length, total = n * DUR;
+    const est = ESTILOS[op.estilo], act = activas(), n = act.length, total = n * DUR;
     const u = Math.min(W, H) / 1080, vertical = H > W;
     // Fondo con dos manchas de luz que se mueven despacio
     const g = c.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, est.fondo[0]); g.addColorStop(1, est.fondo[1]);
     c.fillStyle = g; c.fillRect(0, 0, W, H);
+    if (medios.length && n) { const iM = Math.max(0, Math.min(n - 1, Math.floor(Math.max(0, t) / DUR))); if (dibujarMedio(c, medios[iM % medios.length], W, H, (t - iM * DUR) / DUR)) { c.globalAlpha = 0.62; c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalAlpha = 1; } }
     [[0.8 + 0.08 * Math.sin(t * 0.6), 0.15 + 0.05 * Math.cos(t * 0.5), 0.55], [0.15 + 0.06 * Math.cos(t * 0.4), 0.85 + 0.04 * Math.sin(t * 0.7), 0.45]].forEach(([px, py, rr]) => {
       const rg = c.createRadialGradient(px * W, py * H, 0, px * W, py * H, rr * Math.max(W, H));
       rg.addColorStop(0, est.acento + '40'); rg.addColorStop(1, est.acento + '00'); c.fillStyle = rg; c.fillRect(0, 0, W, H);
@@ -107,7 +150,7 @@ const Anuncios = (() => {
     });
     c.globalAlpha = 1;
     // Marca arriba
-    if (e.tipo !== 'cierre') { brujula(c, m + 26 * u, m + 60 * u, 26 * u, est); c.font = `600 ${30 * u}px ${SANS}`; c.fillStyle = est.texto; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(op.marca, m + 64 * u, m + 60 * u); }
+    if (e.tipo !== 'cierre') { Marca.emblema(c, m + 26 * u, m + 60 * u, 26 * u, { fondo: est.fondo[0] }); c.font = `600 ${30 * u}px ${SANS}`; c.fillStyle = est.texto; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(marcaN(), m + 64 * u, m + 60 * u); }
     // Entrada y salida de la escena
     const entra = suave(p / 0.22), sale = i < n - 1 ? 1 - suave((p - 0.9) / 0.1) : 1;
     c.save(); c.globalAlpha = entra * sale; c.translate(0, (1 - entra) * 60 * u);
@@ -130,8 +173,8 @@ const Anuncios = (() => {
       textoCentrado(c, '— ' + e.sub, cx, cy + (vertical ? 330 : 250) * u, ancho, H, `500 {t}px ${SANS}`, 34 * u, est.suave, 1);
     } else if (e.tipo === 'cierre') {
       const lat = 1 + 0.04 * Math.sin(p * Math.PI * 4);
-      brujula(c, cx, cy - (vertical ? 300 : 230) * u, 90 * u, est);
-      textoCentrado(c, op.marca, cx, cy - 20 * u, ancho, H, `400 {t}px ${SERIF}`, 120 * u, est.texto, 2);
+      Marca.emblema(c, cx, cy - (vertical ? 300 : 230) * u, 90 * u, { fondo: est.fondo[0] });
+      textoCentrado(c, marcaN(), cx, cy - 20 * u, ancho, H, `400 {t}px ${SERIF}`, 120 * u, est.texto, 2);
       const cta = op.cta || 'Descúbrenos';
       c.font = `700 ${46 * u}px ${SANS}`; const tw = c.measureText(cta).width + 110 * u, th = 110 * u, by = cy + (vertical ? 200 : 160) * u;
       c.save(); c.translate(cx, by); c.scale(lat, lat);
@@ -171,19 +214,19 @@ const Anuncios = (() => {
       { bg: '#ff7a1a', fg: '#121212', ac: '#3d5afe', ac2: '#fff36b' },
       { bg: '#7b2ff7', fg: '#ffffff', ac: '#ff4fa3', ac2: '#c8f560' }] }
   };
-  const PAL = () => (WPALS[op.paleta] || WPALS.elegante);
+  const PAL = () => op.paleta === 'kit' ? { n: 'Colores de tu marca', fino: true, lista: Marca.paletaVideo() } : (WPALS[op.paleta] || WPALS.elegante);
   const GENERICAS = new Set(['hotel', 'tienda', 'producto', 'servicio', 'cliente', 'clientes', 'todo', 'experiencia', 'estancia', 'lugar', 'sitio']);
   function crearWrapped(r, extra) {
     const out = [], obj = b(r.objetivo), xDe = n => r.X[r.cfg.factores.indexOf(n)] || [];
     const anio = r.evol ? r.evol.meses[r.evol.meses.length - 1].mes.slice(0, 4) : String(new Date().getFullYear());
-    out.push({ tipo: 'w-intro', on: true, anio, texto: 'Por qué venir, contado con datos' });
+    out.push({ tipo: 'w-intro', on: true, corta: true, anio, texto: 'Por qué venir, contado con datos' });
     out.push({ tipo: 'w-num', on: true, kicker: `Este ${anio}`, numero: r.n, texto: 'clientes nos contaron su experiencia' });
     const top = r.factores.filter(f => f.beta > 0 && !['Mejorar ya', 'Vigilar', 'Efecto negativo'].includes(f.grupo))
       .map(f => ({ f, pa: Extras.pctAlto(xDe(f.nombre)), t: Extras.temaDe(f.nombre) })).filter(x => x.pa && x.pa.pct >= 25)
       .sort((a, b2) => b2.pa.pct - a.pa.pct).slice(0, 3);
-    if (top.length >= 2) out.push({ tipo: 'w-top', on: true, barras: 2, texto: 'Lo que más les enamoró', items: top.map(x => ({ nombre: Datos.bonito(x.f.nombre), valor: `${Math.round(x.pa.pct)} %`, icono: x.t.icono, frase: x.pa.texto.includes('menciona') ? 'lo elogia' : 'le pone nota alta' })) });
+    if (top.length >= 2) out.push({ tipo: 'w-top', on: true, corta: true, barras: 2, texto: 'Lo que más les enamoró', items: top.map(x => ({ nombre: Datos.bonito(x.f.nombre), valor: `${Math.round(x.pa.pct)} %`, icono: x.t.icono, frase: x.pa.texto.includes('menciona') ? 'lo elogia' : 'le pone nota alta' })) });
     const s = r.satis;
-    if (s && !s.nps && s.alto >= 50) out.push({ tipo: 'w-num', on: true, kicker: 'Y lo mejor', numero: Math.round(s.alto), sufijo: ' %', texto: 'salió satisfecho' });
+    if (s && !s.nps && s.alto >= 50) out.push({ tipo: 'w-num', on: true, corta: true, kicker: 'Y lo mejor', numero: Math.round(s.alto), sufijo: ' %', texto: 'salió satisfecho' });
     else if (s && s.nps && s.alto >= 30) out.push({ tipo: 'w-num', on: true, kicker: 'Y lo mejor', numero: Math.round(s.alto), sufijo: ' %', texto: 'nos daría un 9 o un 10' });
     else if (r.plan.salud >= 65) out.push({ tipo: 'w-num', on: true, kicker: 'Nota media', numero: r.my, decimales: 1, sufijo: ` / ${f2(r.escala.max, 0)}`, texto: `en ${r.n} opiniones` });
     const tx = r.textos[0];
@@ -205,7 +248,7 @@ const Anuncios = (() => {
       if (cand[0]) out.push({ tipo: 'w-cita', on: true, texto: cand[0].t, sub: 'Lo que dicen nuestros clientes' });
     }
     out.push({ tipo: 'w-resumen', on: true, barras: 2, texto: `Nuestro ${anio}` });
-    out.push({ tipo: 'w-cta', on: true, texto: '¿Te lo vas a perder?' });
+    out.push({ tipo: 'w-cta', on: true, corta: true, texto: '¿Te lo vas a perder?' });
     return out;
   }
 
@@ -232,14 +275,14 @@ const Anuncios = (() => {
     c.save(); c.lineCap = 'round';
     if (v === 0) {
       c.strokeStyle = pal.ac; c.lineWidth = 6 * u; c.beginPath(); c.arc(cx, cy, R0, 0, Math.PI * 2); c.stroke();
-      c.globalAlpha = 0.5; c.beginPath(); c.arc(cx + 40 * u * Math.sin(t * 0.7), cy - 30 * u, R0 * 0.7, 0, Math.PI * 2); c.stroke();
+      c.globalAlpha = 0.5; c.beginPath(); c.arc(cx + 40 * u * Math.sin(t * 0.7), cy - 30 * u, Math.max(0, R0 * 0.7), 0, Math.PI * 2); c.stroke();
       c.globalAlpha = 1; c.fillStyle = pal.ac2; c.beginPath(); c.arc(cx - R0 * 0.9, cy + R0 * 0.55, 26 * u * e, 0, Math.PI * 2); c.fill();
     } else if (v === 1) {
       c.strokeStyle = pal.ac; c.lineWidth = 5 * u; c.globalAlpha = 0.8;
       for (let j = 0; j < 7; j++) { const y = cy - R0 + j * R0 * 0.32 + 10 * u * Math.sin(t + j); c.beginPath(); c.moveTo(cx - R0 * (0.4 + j * 0.08), y); c.lineTo(cx + R0, y); c.stroke(); }
     } else if (v === 2) {
       c.strokeStyle = pal.ac; c.lineWidth = 5 * u;
-      for (let j = 0; j < 4; j++) { c.globalAlpha = 1 - j * 0.2; c.beginPath(); c.arc(cx, cy, R0 * (0.35 + j * 0.22) + 6 * u * Math.sin(t * 1.6 + j), 0, Math.PI * 2); c.stroke(); }
+      for (let j = 0; j < 4; j++) { c.globalAlpha = 1 - j * 0.2; c.beginPath(); c.arc(cx, cy, Math.max(0, R0 * (0.35 + j * 0.22) + 6 * u * Math.sin(t * 1.6 + j) * e), 0, Math.PI * 2); c.stroke(); }
       c.globalAlpha = 1; c.fillStyle = pal.ac2; estrella(c, cx - R0 * 1.05, cy - R0 * 0.75, 40 * u * e, t * 0.5);
     } else {
       c.strokeStyle = pal.ac; c.lineWidth = 7 * u; c.beginPath(); c.arc(cx, cy, R0, Math.PI * (0.9 + 0.05 * Math.sin(t)), Math.PI * 2.1 * e); c.stroke();
@@ -249,7 +292,7 @@ const Anuncios = (() => {
     c.restore();
   }
   function formas(c, k, pal, t, ent, W, H, u) {
-    const v = k % 4, e = rebote(ent);
+    const v = k % 4, e = Math.max(0, rebote(ent));
     if (PAL().fino) return formasFinas(c, k, pal, t, e, W, H, u);
     c.save();
     if (W > H * 1.2) {                       // horizontal: las formas van en la parte derecha, lejos del texto
@@ -296,6 +339,7 @@ const Anuncios = (() => {
     c.fillStyle = prev.bg; c.fillRect(0, 0, W, H);
     c.save(); c.beginPath(); c.arc(cxr, cyr, rv * Math.hypot(W, H) * 1.02, 0, Math.PI * 2); c.clip();
     c.fillStyle = pal.bg; c.fillRect(0, 0, W, H);
+    if (medios.length && e.tipo !== 'w-resumen' && dibujarMedio(c, medios[k % medios.length], W, H, lt / d)) { c.globalAlpha = 0.6; c.fillStyle = pal.bg; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
     formas(c, k, pal, t, Math.min(1, lt / 0.7), W, H, u);
     // Barras de progreso
     const m = 40 * u, hueco = 10 * u, totalD = a.reduce((x, y) => x + (y.barras || 1) * DUR, 0); let x0 = m;
@@ -305,7 +349,7 @@ const Anuncios = (() => {
       c.globalAlpha = 0.95; c.fillRect(x0, m, bw * (j < k ? 1 : j === k ? Math.min(1, lt / d) : 0), 6 * u); x0 += bw + hueco;
     });
     c.globalAlpha = 1;
-    c.font = `800 ${30 * u}px ${SANS}`; c.fillStyle = pal.fg; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(op.marca, m, m + 52 * u);
+    c.font = `800 ${30 * u}px ${SANS}`; c.fillStyle = pal.fg; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(marcaN(), m, m + 52 * u);
     // Contenido
     const ent = suave((lt - 0.2) / 0.5), sal = k < a.length - 1 ? 1 - suave((lt - (d - 0.3)) / 0.3) : 1;
     c.globalAlpha = ent * sal; c.translate(0, (1 - ent) * 90 * u);
@@ -314,8 +358,8 @@ const Anuncios = (() => {
     if (e.tipo === 'w-intro') {
       const ya = ajustar(c, e.anio, P9, (vertical ? 420 : 330) * u, ancho, 1); c.fillStyle = pal.ac; c.textAlign = 'left'; c.textBaseline = 'top';
       c.fillText(e.anio, X - 12 * u, y0 + 60 * u);
-      escribir(c, op.marca, X, y0, ancho, 800, 50 * u, pal.fg, 1);
-      escribir(c, e.texto, X, y0 + 100 * u + ya.t, ancho, P9, 104 * u, pal.fg, 4);
+      escribir(c, marcaN(), X, y0, ancho, 800, 50 * u, pal.fg, 1);
+      escribirW(c, e.texto, X, y0 + 100 * u + ya.t, ancho, P9, 104 * u, pal.fg, 4, 1.05, lt, pal.ac, pal.bg);
     } else if (e.tipo === 'w-num') {
       const h = kicker(e.kicker, y0);
       const v = e.numero * suave((lt - 0.3) / 1.1);
@@ -324,7 +368,7 @@ const Anuncios = (() => {
       c.fillStyle = pal.fg; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(num, X - 10 * u, y0 + h + 30 * u);
       let y = y0 + h + 40 * u + r1.t;
       if (e.sufijo && e.sufijo !== ' %') { y += escribir(c, e.sufijo.trim(), X, y, ancho, 800, 70 * u, pal.fg, 1); }
-      escribir(c, e.texto, X, y + 20 * u, ancho, 800, 82 * u, pal.fg, 3);
+      escribirW(c, e.texto, X, y + 20 * u, ancho, 800, 82 * u, pal.fg, 3, 1.05, lt - 0.8, pal.ac, pal.bg);
     } else if (e.tipo === 'w-top') {
       const h = kicker(e.texto, y0), fila = (vertical ? 230 : 170) * u;
       e.items.forEach((it, j) => {
@@ -341,10 +385,10 @@ const Anuncios = (() => {
     } else if (e.tipo === 'w-palabra') {
       const h = kicker(e.kicker, y0);
       const hp = escribir(c, e.palabra, X, y0 + h + 60 * u, ancho, P9, (vertical ? 200 : 160) * u, pal.fg, 2, 1);
-      escribir(c, e.texto, X, y0 + h + 100 * u + hp, ancho, 700, 56 * u, pal.fg, 3);
+      escribirW(c, e.texto, X, y0 + h + 100 * u + hp, ancho, 700, 56 * u, pal.fg, 3, 1.05, lt - 0.5, pal.ac, pal.bg);
     } else if (e.tipo === 'w-cita') {
       c.font = `${P9} ${300 * u}px ${SERIF}`; c.fillStyle = pal.ac; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('“', X - 20 * u, y0 - 60 * u);
-      const hc = escribir(c, e.texto, X, y0 + 200 * u, ancho, 800, 84 * u, pal.fg, vertical ? 7 : 4, 1.12);
+      const hc = escribirW(c, e.texto, X, y0 + 200 * u, ancho, 800, 84 * u, pal.fg, vertical ? 7 : 4, 1.12, lt, pal.ac, pal.bg);
       escribir(c, '— ' + e.sub, X, y0 + 240 * u + hc, ancho, 600, 40 * u, pal.fg, 1);
     } else if (e.tipo === 'w-resumen') {
       // Tarjeta final para compartir
@@ -354,7 +398,7 @@ const Anuncios = (() => {
       const C0 = LP[0], tarjetaBg = pal.bg === C0.bg ? LP[2].bg : C0.bg, tFg = pal.bg === C0.bg ? LP[2].fg : C0.fg, tAc = pal.bg === C0.bg ? LP[2].ac : C0.ac, tAc2 = pal.bg === C0.bg ? LP[2].ac2 : C0.ac2;
       c.fillStyle = tarjetaBg; c.beginPath(); c.roundRect(cx0, cy0, cw, ch, 40 * u); c.fill();
       const P = 60 * u, IX = cx0 + P, IW = cw - 2 * P; let y = cy0 + P;
-      y += escribir(c, op.marca, IX, y, IW, P9, 64 * u, tFg, 1) + 4 * u;
+      y += escribir(c, marcaN(), IX, y, IW, P9, 64 * u, tFg, 1) + 4 * u;
       y += escribir(c, e.texto, IX, y, IW, 700, 40 * u, tAc, 1) + 36 * u;
       const topE = a.find(x => x.tipo === 'w-top'), nums = a.filter(x => x.tipo === 'w-num'), pals = a.filter(x => x.tipo === 'w-palabra');
       if (topE) {
@@ -371,8 +415,9 @@ const Anuncios = (() => {
       });
       c.restore();
     } else if (e.tipo === 'w-cta') {
-      const h = escribir(c, e.texto, X, y0 + 40 * u, ancho, P9, (vertical ? 150 : 120) * u, pal.fg, 4, 1);
-      escribir(c, op.marca, X, y0 + 100 * u + h, ancho, 800, 60 * u, pal.fg, 1);
+      const h = escribirW(c, e.texto, X, y0 + 40 * u, ancho, P9, (vertical ? 150 : 120) * u, pal.fg, 4, 1, lt, pal.ac, pal.bg);
+      Marca.emblema(c, X + 38 * u, y0 + 130 * u + h, 38 * u, { fondo: pal.bg });
+      escribir(c, marcaN(), X + 96 * u, y0 + 100 * u + h, ancho - 96 * u, 800, 60 * u, pal.fg, 1);
       const cta = op.cta || 'Descúbrenos', lat = 1 + 0.05 * Math.sin(lt * Math.PI * 3.3);
       c.font = `${P9} ${50 * u}px ${SANS}`; const tw = c.measureText(cta).width + 120 * u, th = 120 * u, by = y0 + 260 * u + h;
       c.save(); c.translate(X + tw / 2, by + th / 2); c.scale(lat, lat);
@@ -392,44 +437,30 @@ const Anuncios = (() => {
     const t = Math.max(0, pausa ? tPausa : ((ahora - t0) / 1000));
     if (!grabando && !pausa && t >= T) t0 = ahora;
     fotograma(ctx, grabando ? Math.min(t, T - 0.001) : t % T, lienzo.width, lienzo.height);
+    if (!grabando && op.zonas) zonas(ctx, lienzo.width, lienzo.height);
     const vt = grabando ? Math.min(t, T) : t % T, ii = (situar(vt)?.k ?? 0) + 1;
     cont.querySelector('[data-an-tiempo]').textContent = `${grabando ? '● Grabando · ' : ''}${f2(vt, 1)} s de ${f2(T, 1)} s · escena ${ii}`;
     raf = requestAnimationFrame(bucle);
   }
-  function arrancar() { parar(); if (!lienzo) return; t0 = performance.now() - (pausa ? tPausa * 1000 : 0); raf = requestAnimationFrame(bucle); }
-  function parar() { if (raf) cancelAnimationFrame(raf); raf = null; }
+  // Zonas que tapan los botones y textos de cada red (solo en la vista previa, no salen en el vídeo)
+  function zonas(c, W, H) {
+    const z = REDES[op.red].zonas; if (!z.length) return;
+    const u = Math.min(W, H) / 1080;
+    c.save(); c.setLineDash([14 * u, 10 * u]); c.lineWidth = 3 * u;
+    z.forEach(([x, y, w, h, nombre]) => {
+      c.fillStyle = 'rgba(255,40,90,.16)'; c.fillRect(x * W, y * H, w * W, h * H); c.strokeStyle = 'rgba(255,40,90,.8)'; c.strokeRect(x * W, y * H, w * W, h * H);
+      c.fillStyle = 'rgba(255,255,255,.95)'; c.font = `700 ${24 * u}px ${SANS}`; c.textAlign = 'left'; c.textBaseline = 'top';
+      if (w > 0.3) c.fillText(`Lo tapa ${REDES[op.red].n}: ${nombre}`, x * W + 14 * u, y * H + 10 * u);
+      else { c.save(); c.translate(x * W + 12 * u, (y + h) * H - 14 * u); c.rotate(-Math.PI / 2); c.fillText(nombre, 0, 0); c.restore(); }
+    });
+    c.restore();
+  }
+  function videosMedio(play) { medios.forEach(m => { if (m.tipo === 'video') { try { play ? m.el.play() : m.el.pause(); } catch (e) {} } }); }
+  function arrancar() { videosMedio(true); parar(); if (!lienzo) return; t0 = performance.now() - (pausa ? tPausa * 1000 : 0); raf = requestAnimationFrame(bucle); }
+  function parar() { if (raf) cancelAnimationFrame(raf); raf = null; videosMedio(false); }
   function ponerFormato() {
     const f = FORMATOS[op.formato]; lienzo.width = f.w; lienzo.height = f.h;
     lienzo.style.aspectRatio = `${f.w} / ${f.h}`;
-  }
-
-  // ---------- Música (Web Audio): acordes suaves y un ritmo ligero ----------
-  function musica(ac, salida, dur) {
-    const maestro = ac.createGain(); maestro.gain.value = 0.0001; maestro.connect(salida);
-    const t = ac.currentTime + 0.05;
-    maestro.gain.exponentialRampToValueAtTime(0.32, t + 0.6); maestro.gain.setValueAtTime(0.32, t + dur - 1.2); maestro.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    const nota = n => 440 * Math.pow(2, (n - 69) / 12);
-    const ACORDES = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]];   // Do, Sol, La menor, Fa
-    const pulso = DUR / 4;
-    for (let k = 0; k * DUR < dur; k++) {
-      const ini = t + k * DUR, ac_ = ACORDES[k % 4];
-      [...ac_, ac_[0] - 12].forEach(n => {
-        const o = ac.createOscillator(), gg = ac.createGain();
-        o.type = n < 55 ? 'sine' : 'triangle'; o.frequency.value = nota(n);
-        gg.gain.setValueAtTime(0.0001, ini); gg.gain.exponentialRampToValueAtTime(n < 55 ? 0.22 : 0.07, ini + 0.25); gg.gain.exponentialRampToValueAtTime(0.0001, ini + DUR);
-        o.connect(gg).connect(maestro); o.start(ini); o.stop(ini + DUR + 0.05);
-      });
-      for (let p = 0; p < 4; p++) {                                         // golpe suave en cada tiempo
-        const ti = ini + p * pulso, o = ac.createOscillator(), gg = ac.createGain();
-        o.frequency.setValueAtTime(110, ti); o.frequency.exponentialRampToValueAtTime(40, ti + 0.18);
-        gg.gain.setValueAtTime(0.5, ti); gg.gain.exponentialRampToValueAtTime(0.0001, ti + 0.2);
-        o.connect(gg).connect(maestro); o.start(ti); o.stop(ti + 0.22);
-        const nota2 = ac.createOscillator(), g2 = ac.createGain();             // arpegio
-        nota2.type = 'sine'; nota2.frequency.value = nota(ac_[p % 3] + 12);
-        g2.gain.setValueAtTime(0.0001, ti + pulso / 2); g2.gain.exponentialRampToValueAtTime(0.05, ti + pulso / 2 + 0.02); g2.gain.exponentialRampToValueAtTime(0.0001, ti + pulso / 2 + 0.3);
-        nota2.connect(g2).connect(maestro); nota2.start(ti + pulso / 2); nota2.stop(ti + pulso / 2 + 0.32);
-      }
-    }
   }
 
   // ---------- Grabar y descargar ----------
@@ -439,8 +470,9 @@ const Anuncios = (() => {
     try { await document.fonts.ready; } catch (e) {}
     const T = total(), stream = lienzo.captureStream(30);
     let ac = null;
-    if (op.musica) {
-      try { ac = new AudioContext(); const dest = ac.createMediaStreamDestination(); musica(ac, dest, T); stream.addTrack(dest.stream.getAudioTracks()[0]); } catch (e) { ac = null; }
+    Musica.parar();
+    if (op.musica !== 'ninguna' && (op.musica !== 'propia' || Musica.propia())) {
+      try { ac = new AudioContext(); const dest = ac.createMediaStreamDestination(); await Musica.poner(ac, dest, T, op.musica, { desde: op.desde, vol: op.vol }); stream.addTrack(dest.stream.getAudioTracks()[0]); } catch (e) { ac = null; }
     }
     const tipos = ac ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,opus', 'video/webm;codecs=vp9,opus', 'video/webm'] : ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'];
     const mime = tipos.find(x => MediaRecorder.isTypeSupported(x));
@@ -451,11 +483,12 @@ const Anuncios = (() => {
       grabando = false; boton.disabled = false; boton.innerHTML = '⬇ Descargar vídeo';
       if (ac) ac.close();
       const ext = mime.includes('mp4') ? 'mp4' : 'webm', blob = new Blob(trozos, { type: mime.split(';')[0] });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `anuncio-${norm(op.marca).replace(/[^a-z0-9]+/g, '-') || 'marca'}-${op.formato}.${ext}`; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${norm(marcaN()).replace(/[^a-z0-9]+/g, '-') || 'marca'}-${op.red}.${ext}`; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       avisar(ext === 'mp4' ? 'Vídeo descargado en MP4' : 'Vídeo descargado en WebM. Para Instagram, conviértelo a MP4 o súbelo a TikTok o YouTube, que lo aceptan.');
     };
     grabando = true; pausa = false; boton.disabled = true; boton.textContent = '● Grabando…';
+    medios.forEach(m => { if (m.tipo === 'video') { try { m.el.currentTime = 0; m.el.play(); } catch (e) {} } });
     t0 = performance.now(); parar(); raf = requestAnimationFrame(bucle);
     rec.start(250);
     setTimeout(() => rec.stop(), T * 1000 + 250);
@@ -477,18 +510,22 @@ const Anuncios = (() => {
     l.push({ t: tramo(3), plano: 'Plano general llamativo del lugar o del producto', pantalla: '¿Qué es lo que más valoran nuestros clientes?', voz: 'Hemos preguntado a nuestros clientes qué es lo que más valoran.' });
     datos_.slice(0, 2).forEach(d => l.push({ t: tramo(4), plano: PLANOS[d.tema] || PLANOS.otro, pantalla: `${d.decimales ? f2(d.numero, d.decimales) : d.numero}${d.sufijo === '%' ? ' %' : d.sufijo || ''} ${d.texto}`, voz: `${d.decimales ? f2(d.numero, d.decimales) : d.numero}${d.sufijo === '%' ? ' por ciento' : ''} ${d.texto}.` }));
     if (cita) l.push({ t: tramo(4), plano: 'Cliente real sonriendo o su reseña en pantalla (con su permiso)', pantalla: `«${cita.texto}»`, voz: 'Y esto es lo que nos cuentan.' });
-    l.push({ t: tramo(3), plano: 'Logo y lugar o producto de fondo', pantalla: `${op.marca} · ${op.cta}`, voz: `${op.cta}. Te esperamos.` });
+    l.push({ t: tramo(3), plano: 'Logo y lugar o producto de fondo', pantalla: `${marcaN()} · ${op.cta}`, voz: `${op.cta}. Te esperamos.` });
     return l;
   }
   function textos(r, sec) {
     const ds = escH.filter(e => e.on && e.tipo === 'dato'), d0 = ds[0], d1 = ds[1];
     const tags = [...new Set([...sec.tags, ...ds.map(d => '#' + norm(Datos.bonito(d.factor || '')).replace(/[^a-z0-9]/g, '')).filter(x => x.length > 2), '#opinionesreales'])].slice(0, 8).join(' ');
     const fr = d => `${d.decimales ? f2(d.numero, d.decimales) : d.numero}${d.sufijo === '%' ? ' %' : d.sufijo || ''} ${d.texto}`;
-    return [
-      { red: 'Instagram', texto: `${d0 ? `✨ ${fr(d0)}.` : '✨ Nuestros clientes hablan por nosotros.'}${d1 ? `\n💬 Y ${fr(d1)}.` : ''}\n\nNo lo decimos nosotros: lo dicen ${r.n} opiniones de clientes reales.\n\n👉 ${op.cta} · ${op.marca}\n\n${tags}` },
-      { red: 'TikTok', texto: `POV: miras los datos de ${r.n} clientes y esto es lo que más valoran 👀 ${d0 ? `(${fr(d0)})` : ''}\n${tags.split(' ').slice(0, 4).join(' ')} #fyp` },
-      { red: 'Historia con encuesta', texto: `Pregunta: ¿Qué es lo que más te gusta de ${op.marca}?\nOpción A: ${d0 ? Datos.bonito(d0.factor || 'La experiencia') : 'La experiencia'}\nOpción B: ${d1 ? Datos.bonito(d1.factor || 'El trato') : 'El trato'}\n(Al día siguiente, compartir el resultado con el dato real de la brújula.)` }
-    ];
+    const red = REDES[op.red], tg = [...new Set([...tags.split(' '), ...red.tags])].join(' ');
+    const out = [];
+    if (op.red === 'tiktok') out.push({ red: 'Texto para TikTok', texto: `POV: miras los datos de ${r.n} clientes y esto es lo que más valoran 👀 ${d0 ? `(${fr(d0)})` : ''}\n👉 ${op.cta}\n${tg.split(' ').slice(0, 5).join(' ')}` });
+    else if (op.red === 'shorts' || op.red === 'youtube') {
+      out.push({ red: 'Título', texto: `${d0 ? fr(d0).charAt(0).toUpperCase() + fr(d0).slice(1) : 'Lo que más valoran nuestros clientes'} | ${marcaN()}${op.red === 'shorts' ? ' #shorts' : ''}` });
+      out.push({ red: 'Descripción', texto: `${r.n} clientes reales nos han dado su opinión y estos son los resultados.${d1 ? `\n✔ ${fr(d1)}.` : ''}\n\n👉 ${op.cta}: [pon aquí tu enlace]\n\n${tg}` });
+    } else out.push({ red: 'Texto para Instagram', texto: `${d0 ? `✨ ${fr(d0)}.` : '✨ Nuestros clientes hablan por nosotros.'}${d1 ? `\n💬 Y ${fr(d1)}.` : ''}\n\nNo lo decimos nosotros: lo dicen ${r.n} opiniones de clientes reales.\n\n👉 ${op.cta} · ${marcaN()}\n\n${tags}` });
+    out.push({ red: 'Historia con encuesta', texto: `Pregunta: ¿Qué es lo que más te gusta de ${marcaN()}?\nOpción A: ${d0 ? Datos.bonito(d0.factor || 'La experiencia') : 'La experiencia'}\nOpción B: ${d1 ? Datos.bonito(d1.factor || 'El trato') : 'El trato'}\n(Al día siguiente, compartir el resultado con el dato real de la brújula.)` });
+    return out;
   }
   function calendario(r, extra) {
     const ds = escH.filter(e => e.on && e.tipo === 'dato'), d = k => ds[k % Math.max(1, ds.length)];
@@ -518,13 +555,29 @@ const Anuncios = (() => {
           <h3>Tu vídeo</h3>
           <div class="an-campos">
             <label>Tipo de vídeo<select data-an="modo"><option value="wrapped"${op.modo === 'wrapped' ? ' selected' : ''}>Resumen del año (tipo Wrapped)</option><option value="historia"${op.modo === 'historia' ? ' selected' : ''}>Historia elegante</option></select></label>
-            <label>Formato<select data-an="formato">${Object.entries(FORMATOS).map(([k, v]) => `<option value="${k}"${k === op.formato ? ' selected' : ''}>${v.n}</option>`).join('')}</select></label>
-            <label>Nombre de la marca<input type="text" data-an="marca" value="${esc(op.marca)}" maxlength="40"></label>
+            <label>¿Para dónde es?<select data-an="red">${Object.entries(REDES).map(([k, v]) => `<option value="${k}"${k === op.red ? ' selected' : ''}>${v.n}</option>`).join('')}</select></label>
+            <label>Nombre de la marca<input type="text" data-an-marca value="${esc(marcaN())}" maxlength="40"></label>
             <label>Llamada a la acción<input type="text" data-an="cta" value="${esc(op.cta)}" maxlength="30"></label>
-            <label data-caja-paleta${op.modo === 'wrapped' ? '' : ' hidden'}>Colores<select data-an="paleta">${Object.entries(WPALS).map(([k, v]) => `<option value="${k}"${k === op.paleta ? ' selected' : ''}>${v.n}</option>`).join('')}</select></label>
+            <label data-caja-paleta${op.modo === 'wrapped' ? '' : ' hidden'}>Colores<select data-an="paleta">${Object.entries(WPALS).map(([k, v]) => `<option value="${k}"${k === op.paleta ? ' selected' : ''}>${v.n}</option>`).join('')}<option value="kit"${op.paleta === 'kit' ? ' selected' : ''}>Colores de tu marca</option></select></label>
             <label data-caja-estilo${op.modo === 'wrapped' ? ' hidden' : ''}>Estilo<select data-an="estilo">${Object.entries(ESTILOS).map(([k, v]) => `<option value="${k}"${k === op.estilo ? ' selected' : ''}>${v.n}</option>`).join('')}</select></label>
           </div>
-          <label class="an-check"><input type="checkbox" data-an="musica"${op.musica ? ' checked' : ''}> Añadir música de fondo (se crea en el navegador, sin derechos de autor)</label>
+          <div class="an-red" data-an-red></div>
+          <div class="an-opciones">
+            <label class="an-check"><input type="checkbox" data-an="corta"${op.corta ? ' checked' : ''}> Versión corta (unos 15 s)</label>
+            <label class="an-check"><input type="checkbox" data-an="subtitulos"${op.subtitulos ? ' checked' : ''}> Texto palabra a palabra (estilo TikTok)</label>
+            <label class="an-check"><input type="checkbox" data-an="zonas"${op.zonas ? ' checked' : ''}> Ver lo que tapa la app (solo en la vista previa)</label>
+          </div>
+          <div class="an-medios"><b>📷 Tus fotos y vídeos</b><span data-an-medios-txt>${medios.length ? `${medios.length} archivo${medios.length > 1 ? 's' : ''} de fondo` : 'Opcional: salen de fondo en cada escena, con un zoom suave.'}</span>
+            <label class="boton boton-suave peq" style="cursor:pointer">⬆ Subir<input type="file" accept="image/*,video/*" multiple data-an-medios hidden></label><button type="button" class="boton boton-suave peq" data-an-medios-quitar${medios.length ? '' : ' hidden'}>Quitar</button></div>
+          <div class="an-musica"><label>🎵 Música<select data-an="musica">${Object.entries(Musica.ESTILOS).map(([k, v]) => `<option value="${k}"${k === op.musica ? ' selected' : ''}>${v.n}</option>`).join('')}<option value="propia"${op.musica === 'propia' ? ' selected' : ''}>Mi canción (subir MP3)…</option><option value="ninguna"${op.musica === 'ninguna' ? ' selected' : ''}>Sin música</option></select></label>
+            <button type="button" class="boton boton-suave peq" data-an-escuchar>▶ Escuchar</button><input type="file" accept="audio/*" data-an-audio hidden><small data-an-cancion>${Musica.propia() ? '🎧 ' + esc(Musica.propia().nombre) : ''}</small></div>
+          <div class="an-ajustes-musica">
+            <label data-caja-desde${op.musica === 'propia' && Musica.propia() ? '' : ' hidden'}>Empieza en <input type="range" min="0" max="${Musica.propia() ? Math.max(0, Math.floor(Musica.propia().duracion - 5)) : 0}" step="0.5" value="${op.desde}" data-an="desde"><output data-an-desde>${f2(op.desde, 1)} s</output></label>
+            <label>Volumen <input type="range" min="0.2" max="1.5" step="0.05" value="${op.vol}" data-an="vol"></label>
+            <label class="an-check" data-caja-ritmo${op.musica === 'propia' && Musica.propia() ? '' : ' hidden'}><input type="checkbox" data-an="ritmo"${op.ritmo ? ' checked' : ''}> Cambiar de escena al ritmo <small data-an-bpm>${Musica.propia() ? `(${Musica.propia().bpm} ppm)` : ''}</small></label>
+          </div>
+          <p class="ayuda" style="margin:6px 0 0">Las músicas de la lista se crean en el navegador y no tienen derechos de autor. Si subes tu canción, asegúrate de que puedes usarla en publicidad.</p>
+          <p class="ayuda" style="margin:4px 0 0">Logo y colores: se cambian en <a href="#merch">Tu marca</a>.</p>
           <div class="botones" style="margin-top:14px"><button type="button" class="boton boton-marca" data-an-grabar>⬇ Descargar vídeo</button><button type="button" class="boton boton-suave" data-an-imagen>🖼 Imagen de esta escena</button></div>
           <p class="ayuda" style="margin:10px 0 0">El vídeo se graba en tiempo real (<span data-an-dur>${f2(total(), 1)}</span> s): no cambies de pestaña mientras tanto. Sale en MP4 si el navegador lo permite y si no en WebM.</p>
         </article>
@@ -532,19 +585,47 @@ const Anuncios = (() => {
           <p class="ayuda" style="margin:10px 0 0">⚠ Publica solo datos y opiniones reales. Si una cita es un resumen y no las palabras del cliente, cámbiala o quítala.</p></article>
       </div></div>
       <article class="tarjeta"><header><h3>🎬 Guion para grabar un reel</h3><button type="button" class="boton boton-suave peq" data-an-copiar="guion">Copiar guion</button></header><div class="tabla"><table data-an-guion></table></div>
-        <p class="ayuda" style="margin:10px 0 0">Música: algo alegre y suave, entre 95 y 110 pulsaciones por minuto. Subtítulos siempre puestos: la mayoría ve los vídeos sin sonido.</p></article>
+        <p class="ayuda" style="margin:10px 0 0">Música: algo alegre y suave, entre 95 y 110 pulsaciones por minuto (o la misma que elijas arriba para el vídeo). Subtítulos siempre puestos: la mayoría ve los vídeos sin sonido.</p></article>
       <article class="tarjeta"><h3>✍️ Textos para publicar</h3><div class="an-textos" data-an-textos></div></article>
       <article class="tarjeta"><h3>🗓 Calendario de 4 semanas</h3><div class="tabla"><table data-an-cal></table></div></article>`;
-    lienzo = c.querySelector('[data-an-lienzo]'); ctx = lienzo.getContext('2d');
+    lienzo = c.querySelector('[data-an-lienzo]'); ctx = lienzo.getContext('2d'); op.formato = REDES[op.red].formato;
     ponerFormato(); pintarEscenas(); pintarTextos();
-    c.querySelectorAll('[data-an]').forEach(inp => inp.addEventListener(inp.type === 'text' ? 'input' : 'change', () => {
-      const k = inp.dataset.an; op[k] = inp.type === 'checkbox' ? inp.checked : inp.value;
+    c.querySelectorAll('[data-an]').forEach(inp => inp.addEventListener(inp.type === 'text' || inp.type === 'range' ? 'input' : 'change', () => {
+      const k = inp.dataset.an; op[k] = inp.type === 'checkbox' ? inp.checked : inp.type === 'range' ? Number(inp.value) : inp.value;
+      if (k === 'red') { op.formato = REDES[op.red].formato; ponerFormato(); infoRed(); }
+      if (k === 'desde') c.querySelector('[data-an-desde]').textContent = f2(op.desde, 1) + ' s';
+      if (k === 'musica' || k === 'ritmo') ritmo();
+      if (k === 'corta') { t0 = performance.now(); tPausa = 0; }
+      if (k === 'musica') { Musica.parar(); const be = c.querySelector('[data-an-escuchar]'); be.textContent = '▶ Escuchar'; if (op.musica === 'propia' && !Musica.propia()) c.querySelector('[data-an-audio]').click(); }
       if (k === 'cta') op._auto = false;
       if (k === 'formato') ponerFormato();
       if (k === 'modo') { c.querySelector('[data-caja-estilo]').hidden = op.modo === 'wrapped'; c.querySelector('[data-caja-paleta]').hidden = op.modo !== 'wrapped'; pintarEscenas(); t0 = performance.now(); tPausa = 0; }
-      c.querySelector('[data-an-dur]').textContent = f2(total(), 1);
+      c.querySelector('[data-an-dur]').textContent = f2(total(), 1); infoRed();
       pintarTextos(); if (pausa) fotograma(ctx, tPausa, lienzo.width, lienzo.height);
     }));
+    const infoRed = () => {
+      const rd = REDES[op.red], T = total();
+      c.querySelector('[data-an-red]').innerHTML = `<b>${rd.n}</b> · duración ideal ${rd.ideal} (el tuyo: ${f2(T, 1)} s)${T > rd.max ? ` · <span class="t-mejorar">⚠ pasa del máximo de ${rd.max} s: marca «Versión corta» o quita escenas</span>` : ''}<br>🕒 Suele funcionar publicar ${rd.horas}. Mira también las estadísticas de tu cuenta.<br>💡 ${rd.consejo}`;
+    };
+    const ritmo = () => {
+      const pr = Musica.propia(), propia_ = op.musica === 'propia' && pr;
+      DUR = propia_ && op.ritmo ? pr.compas : 2.4;
+      c.querySelector('[data-caja-desde]').hidden = !propia_; c.querySelector('[data-caja-ritmo]').hidden = !propia_;
+      if (pr) { const rg = c.querySelector('[data-an="desde"]'); rg.max = Math.max(0, Math.floor(pr.duracion - 5)); c.querySelector('[data-an-bpm]').textContent = `(${pr.bpm} ppm)`; }
+      c.querySelector('[data-an-dur]').textContent = f2(total(), 1); infoRed(); t0 = performance.now();
+    };
+    ritmo();
+    c.querySelector('[data-an-medios]').addEventListener('change', e => {
+      const fs = [...e.target.files]; if (!fs.length) return;
+      fs.slice(0, 12).forEach(f => {
+        const url = URL.createObjectURL(f);
+        if (f.type.startsWith('video')) { const v = document.createElement('video'); v.src = url; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.play().catch(() => {}); medios.push({ tipo: 'video', el: v }); }
+        else { const im = new Image(); im.src = url; medios.push({ tipo: 'img', el: im }); }
+      });
+      c.querySelector('[data-an-medios-txt]').textContent = `${medios.length} archivo${medios.length > 1 ? 's' : ''} de fondo`;
+      c.querySelector('[data-an-medios-quitar]').hidden = false; avisar('Fotos y vídeos añadidos al fondo'); e.target.value = '';
+    });
+    c.querySelector('[data-an-medios-quitar]').addEventListener('click', e => { videosMedio(false); medios = []; c.querySelector('[data-an-medios-txt]').textContent = 'Opcional: salen de fondo en cada escena, con un zoom suave.'; e.currentTarget.hidden = true; });
     c.querySelector('[data-an-play]').addEventListener('click', e => {
       if (grabando) return;
       if (pausa) { pausa = false; t0 = performance.now() - tPausa * 1000; e.currentTarget.textContent = '⏸'; }
@@ -552,10 +633,26 @@ const Anuncios = (() => {
     });
     c.querySelector('[data-an-inicio]').addEventListener('click', () => { if (grabando) return; t0 = performance.now(); tPausa = 0; });
     c.querySelector('[data-an-grabar]').addEventListener('click', e => grabar(e.currentTarget));
+    c.querySelector('[data-an-marca]').addEventListener('input', e => Marca.set({ nombre: e.target.value }));
+    c.querySelector('[data-an-audio]').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const pr = await Musica.cargarPropia(f); c.querySelector('[data-an-cancion]').textContent = '🎧 ' + pr.nombre; op.musica = 'propia'; op.desde = 0; c.querySelector('[data-an="musica"]').value = 'propia'; ritmo(); avisar(`Canción lista: ${pr.bpm} pulsaciones por minuto, las escenas cambian al ritmo`); }
+      catch (err) { avisar(err.message, true); }
+    });
+    c.querySelector('[data-an-escuchar]').addEventListener('click', async e => {
+      const bt = e.currentTarget;
+      if (Musica.sonando()) { Musica.parar(); bt.textContent = '▶ Escuchar'; return; }
+      if (op.musica === 'ninguna') return avisar('Elige una música primero.');
+      if (op.musica === 'propia' && !Musica.propia()) return c.querySelector('[data-an-audio]').click();
+      Musica.fondoWeb(false); document.dispatchEvent(new Event('brujula:musica-web'));
+      pausa = false; t0 = performance.now(); bt.textContent = '⏹ Parar';
+      await Musica.escuchar(op.musica, total(), { desde: op.desde, vol: op.vol });
+      setTimeout(() => { if (!Musica.sonando()) bt.textContent = '▶ Escuchar'; }, total() * 1000 + 500);
+    });
     c.querySelector('[data-an-imagen]').addEventListener('click', imagen);
     c.querySelectorAll('[data-an-copiar]').forEach(bt => bt.addEventListener('click', () => {
       const g = guion(r);
-      const txt = `GUION · ${op.marca}\n\n` + g.map(x => `${x.t}\nPlano: ${x.plano}\nTexto en pantalla: ${x.pantalla}\nVoz: ${x.voz}`).join('\n\n');
+      const txt = `GUION · ${marcaN()}\n\n` + g.map(x => `${x.t}\nPlano: ${x.plano}\nTexto en pantalla: ${x.pantalla}\nVoz: ${x.voz}`).join('\n\n');
       navigator.clipboard.writeText(txt).then(() => avisar('Guion copiado'), () => avisar('No se ha podido copiar', true));
     }));
   }
@@ -577,6 +674,8 @@ const Anuncios = (() => {
     cont.querySelectorAll('[data-copiar-tx]').forEach(bt => bt.addEventListener('click', () => navigator.clipboard.writeText(tx[+bt.dataset.copiarTx].texto).then(() => avisar('Texto copiado'), () => avisar('No se ha podido copiar', true))));
     cont.querySelector('[data-an-cal]').innerHTML = `<thead><tr><th></th><th>Lunes · reel</th><th>Miércoles · publicación</th><th>Viernes · historia</th></tr></thead><tbody>${calendario(r, extra).map(f => `<tr>${f.map((x, i) => i ? `<td>${esc(x)}</td>` : `<td><b>${x}</b></td>`).join('')}</tr>`).join('')}</tbody>`;
   }
+
+  Marca.alCambiar(() => { if (!cont || !datos || !cont.querySelector('[data-an-textos]')) return; const i = cont.querySelector('[data-an-marca]'); if (i && document.activeElement !== i) i.value = marcaN(); pintarTextos(); });
 
   // Un fotograma suelto como imagen (para pruebas y miniaturas)
   function cuadro(t, w, h) { const c2 = document.createElement('canvas'); c2.width = w || lienzo.width; c2.height = h || lienzo.height; fotograma(c2.getContext('2d'), t, c2.width, c2.height); return c2.toDataURL('image/jpeg', 0.85); }

@@ -9,6 +9,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232d1b69'/%3E%3Cpath d='M32 10l7 22-7 22-7-22z' fill='%23c8f560'/%3E%3Cpath d='M32 32l7 0-7 22z' fill='%23fff' opacity='.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-apple.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brújula">
 <link rel="stylesheet" href="estilo.css">
 <script>try { if (localStorage.getItem('brujula-tema') === 'oscuro') document.documentElement.dataset.tema = 'oscuro'; } catch (e) {}</script>
 </head>
@@ -36,8 +40,10 @@
     </div>
 
     <ol class="bv-pasos"><li><b>1</b>Sube los datos</li><li><b>2</b>Elige qué mejorar</li><li><b>3</b>Recibe el plan</li></ol>
+    <button type="button" class="boton boton-suave bv-instalar" data-instalar hidden>📲 Instalar la app</button>
     <p class="bv-privado">🔒 Los datos no salen de tu navegador.</p>
   </div>
+  <button type="button" class="icono bv-musica" data-musica-web aria-pressed="false" aria-label="Música de fondo"></button>
   <p class="bv-pie">Néstor · Grado en Ciencia e Ingeniería de Datos, ULPGC</p>
 </div>
 
@@ -54,6 +60,7 @@
       <button type="button" class="icono" data-cambiar title="Cambiar de archivo" aria-label="Cambiar de archivo"><span data-icono="cambiar"></span></button>
     </div>
     <nav class="menu-vistas" data-nav aria-label="Secciones"></nav>
+    <button type="button" class="boton boton-suave peq lateral-instalar" data-instalar hidden>📲 Instalar la app</button>
     <p class="lateral-pie">Néstor · ULPGC · Proyecto académico</p>
   </aside>
   <div class="velo" data-velo></div>
@@ -68,6 +75,7 @@
         <button type="button" class="icono" data-exportar title="Exportar resultados (CSV)" aria-label="Exportar resultados en CSV"><span data-icono="csv"></span></button>
         <button type="button" class="icono" data-imprimir title="Descargar informe (PDF)" aria-label="Descargar informe en PDF"><span data-icono="descargar"></span></button>
       </div>
+      <button type="button" class="icono" data-musica-web aria-pressed="false" aria-label="Música de fondo"></button>
       <button type="button" class="icono" data-tema title="Modo claro u oscuro" aria-label="Cambiar entre modo claro y oscuro"><span data-icono="luna"></span></button>
     </header>
     <main class="vistas" data-vistas></main>
@@ -81,7 +89,12 @@
 <script src="analisis.js"></script>
 <script src="extras.js"></script>
 <script src="graficos.js"></script>
+<script src="musica.js"></script>
+<script src="marca.js"></script>
+<script src="qr.js"></script>
 <script src="anuncios.js"></script>
+<script src="resenas.js"></script>
+<script src="promo.js"></script>
 <script src="app.js"></script>
 <script src="asistente.js"></script>
 </body>

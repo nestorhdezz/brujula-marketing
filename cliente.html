@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tu Wrapped</title>
+<meta name="description" content="Responde 5 preguntas y crea tu vídeo resumen para compartir en tus historias.">
+<meta name="theme-color" content="#2d1b69">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--c1:#2d1b69;--c2:#c8f560;--t1:#fff;--fondo:#f5f4fa;--tinta:#1e1a33;--suave:#6b6880;--linea:#e7e4f1}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 Inter,system-ui,Arial,sans-serif;color:var(--tinta);background:var(--fondo);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.cab{background:var(--c1);color:var(--t1);padding:22px 20px 70px;text-align:center}
+.cab canvas{width:64px;height:64px}
+.cab small{display:block;opacity:.8;font-weight:600;letter-spacing:1px;text-transform:uppercase;font-size:12px;margin-top:6px}
+.cab h1{font-size:30px;line-height:1.1;margin:6px 0 6px;font-weight:900}
+.cab p{margin:0;opacity:.85}
+main{max-width:520px;margin:-50px auto 40px;padding:0 14px}
+.caja{background:#fff;border-radius:22px;padding:22px;box-shadow:0 14px 40px -24px rgba(30,20,80,.5);border:1px solid var(--linea)}
+.preg{margin:0 0 20px}.preg>b{display:block;font-size:15px;margin-bottom:8px}.preg>b span{color:var(--suave);font-weight:500}
+input[type=text]{width:100%;font:16px Inter,Arial,sans-serif;padding:13px 14px;border-radius:14px;border:1.5px solid var(--linea);background:#fff;color:var(--tinta)}
+input[type=text]:focus{outline:none;border-color:var(--c1)}
+.numero{display:flex;align-items:center;gap:12px}.numero button{width:48px;height:48px;border-radius:14px;border:1.5px solid var(--linea);background:#fff;font:700 22px Inter;cursor:pointer;color:var(--tinta)}
+.numero output{font:900 34px Inter;min-width:60px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid var(--linea);background:#fff;border-radius:30px;padding:10px 14px;font:600 14px Inter,Arial,sans-serif;cursor:pointer;color:var(--tinta);position:relative}
+.chips button.si{background:var(--c1);border-color:var(--c1);color:var(--t1)}
+.chips button i{position:absolute;top:-8px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--c2);color:#111;font:800 12px/22px Inter;font-style:normal;text-align:center}
+.estrellas{display:flex;gap:6px}.estrellas button{border:0;background:none;font-size:38px;cursor:pointer;color:#d6d3e2;padding:0}.estrellas button.si{color:#f5b301}
+.crear{width:100%;border:0;border-radius:16px;padding:16px;font:800 17px Inter,Arial,sans-serif;background:var(--c1);color:var(--t1);cursor:pointer;margin-top:6px}
+.crear:disabled{opacity:.5}
+.reproductor{text-align:center}
+.reproductor canvas{width:100%;max-width:340px;aspect-ratio:9/16;border-radius:20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);background:#000}
+.acciones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.acciones button,.acciones a{border:1.5px solid var(--linea);background:#fff;border-radius:14px;padding:13px;font:700 14px Inter,Arial,sans-serif;cursor:pointer;color:var(--tinta);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px}
+.acciones .principal{grid-column:1/-1;background:var(--c1);border-color:var(--c1);color:var(--t1);font-size:16px;padding:15px}
+.acciones button:disabled{opacity:.5}
+.nota{font-size:13px;color:var(--suave);text-align:center;margin:12px 0 0}
+.musica{display:flex;justify-content:center;align-items:center;gap:8px;font-size:14px;margin-top:12px;color:var(--suave)}
+.pie{text-align:center;font-size:12px;color:var(--suave);margin:20px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#1a1040;color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;transition:all .25s;pointer-events:none;max-width:calc(100vw - 30px);text-align:center}
+.toast.ver{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header class="cab"><canvas width="128" height="128" data-logo aria-hidden="true"></canvas><small data-marca></small><h1 data-titulo>Tu Wrapped</h1><p>Responde unas preguntas rápidas y te hacemos tu vídeo para compartir.</p></header>
+<main>
+  <section class="caja" data-form>
+    <div class="preg"><b>¿Cómo te llamas?</b><input type="text" data-nombre maxlength="20" placeholder="Tu nombre" autocomplete="given-name"></div>
+    <div class="preg"><b data-p-num>¿Cuántas noches estuviste?</b><div class="numero"><button type="button" data-menos aria-label="Menos">−</button><output data-num>5</output><button type="button" data-mas aria-label="Más">+</button></div></div>
+    <div class="preg" data-caja-con><b>¿Con quién viniste?</b><div class="chips" data-con></div></div>
+    <div class="preg"><b>Lo que más te gustó <span>(elige hasta 3, en orden)</span></b><div class="chips" data-gusto></div></div>
+    <div class="preg"><b>Tu momento favorito <span>(opcional)</span></b><input type="text" data-momento maxlength="90" placeholder="Ej.: la cena mirando el atardecer"></div>
+    <div class="preg"><b>¿Qué nota le pones?</b><div class="estrellas" data-estrellas></div></div>
+    <button type="button" class="crear" data-crear>✨ Crear mi Wrapped</button>
+  </section>
+  <section class="caja reproductor" data-video hidden>
+    <canvas width="1080" height="1920" data-lienzo aria-label="Tu vídeo"></canvas>
+    <label class="musica"><input type="checkbox" data-musica checked> Con música en el vídeo</label>
+    <div class="acciones">
+      <button type="button" class="principal" data-compartir>📤 Compartir en mis historias</button>
+      <button type="button" data-bajar>⬇ Descargar vídeo</button>
+      <button type="button" data-imagen>🖼 Guardar imagen</button>
+      <button type="button" data-repetir>⟲ Ver otra vez</button>
+      <button type="button" data-editar>✏️ Cambiar respuestas</button>
+    </div>
+    <p class="nota" data-nota></p>
+  </section>
+  <p class="pie">Tus respuestas no se guardan en ningún sitio: el vídeo se crea en tu móvil.</p>
+</main>
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+<script src="musica.js"></script>
+<script src="cliente.js"></script>
+</body>
+</html>

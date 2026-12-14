@@ -95,7 +95,7 @@
     }
     // Ir a una sección: «llévame a la matriz», «abre el simulador»
     const IR = [['matriz', 'prioridades'], ['prioridad', 'prioridades'], ['simulador', 'simulador'], ['meta', 'metas'], ['idea', 'acciones'], ['campana', 'acciones'], ['tipo', 'tipos'],
-      ['grupo', 'grupos'], ['evolucion', 'evolucion'], ['comentario', 'comentarios'], ['calidad', 'fiabilidad'], ['fiabilidad', 'fiabilidad'], ['tabla de datos', 'explorar'], ['datos', 'explorar'],
+      ['grupo', 'grupos'], ['evolucion', 'evolucion'], ['comentario', 'comentarios'], ['calidad', 'fiabilidad'], ['fiabilidad', 'fiabilidad'], ['tabla de datos', 'explorar'], ['merch', 'merch'], ['camiseta', 'merch'], ['marca', 'merch'], ['anuncio', 'anuncios'], ['video', 'anuncios'], ['resena', 'resenas'], ['bot', 'resenas'], ['qr', 'qr'], ['wrapped del cliente', 'wrapped'], ['datos', 'explorar'],
       ['ajuste', 'ajustes'], ['metodo', 'metodo'], ['diagnostico', 'diagnostico'], ['plan', 'resumen'], ['resumen', 'resumen'], ['peso', 'factores'], ['factores', 'factores']];
     if (window.Brujula && /(llevame|abre|abreme|ensename|muestrame|ir a |ve a |vamos a|quiero ver|pon la|pon el)/.test(t)) {
       const d = IR.find(([k]) => t.includes(k));
@@ -115,9 +115,21 @@
       if (v <= r.my) return `${Datos.bonito(r.objetivo)} ya está en ${f2(r.my)}, por encima de ${f2(v)}. Prueba con una meta más alta.`;
     }
     if (tiene(t, 'meta', 'objetivos smart', 'objetivo realista')) return `Ve a la calculadora, elige la ${obj} a la que quieres llegar y te dice cuánto subir cada factor. También te copia los objetivos con fecha.${enlace('metas', 'Abrir la calculadora de metas')}`;
+    // Promoción: reseñas, QR y Wrapped del cliente
+    if (tiene(t, 'resena', 'responder', 'opiniones de google', 'tripadvisor', 'booking')) return `En el <b>Bot de reseñas</b> pegas las reseñas y te dice si son positivas, mixtas o negativas, avisa de las urgentes y escribe la respuesta en español o en inglés, con tono cercano o formal.${enlace('resenas', 'Abrir el bot de reseñas')}`;
+    if (tiene(t, 'qr', 'mas opiniones', 'conseguir opiniones', 'conseguir resenas')) return `En <b>QR para reseñas</b> pegas el enlace de tu ficha de Google o TripAdvisor y te sale un cartel con QR listo para imprimir, además de un mensaje para pedir reseñas por WhatsApp.${enlace('qr', 'Crear el QR')}`;
+    if (tiene(t, 'wrapped del cliente', 'mis clientes compartan', 'enlace para clientes', 'clientes compartan')) return `Con el <b>Wrapped del cliente</b> creas un enlace: cada cliente responde unas preguntas rápidas y le sale su propio vídeo con tu marca para subirlo a sus historias.${enlace('wrapped', 'Crear el enlace')}`;
+    if (tiene(t, 'instal', 'app en el movil', 'sin internet', 'descargar la app')) return 'La brújula se puede instalar como una app: en Chrome o Edge sale el botón «📲 Instalar la app»; en el iPhone, pulsa Compartir y «Añadir a pantalla de inicio». Después funciona aunque no haya internet.';
+    // Merchandising y música
+    if (tiene(t, 'merch', 'camiseta', 'taza', 'gorra', 'bolsa', 'pegatina', 'cartel', 'logo', 'eslogan', 'producto con mi marca')) {
+      return `En <b>Marca y merchandising</b> pones el nombre, el logo y los colores, y te salen camisetas, tazas, bolsas, gorras, pegatinas y un cartel con un dato real de tus clientes. Cada uno se descarga como imagen o como diseño para imprimir.${enlace('merch', 'Abrir Marca y merchandising')}`;
+    }
+    if (tiene(t, 'musica', 'cancion', 'sonido', 'audio')) {
+      return `Para los vídeos hay cinco músicas sin derechos de autor (alegre, motivadora, tranquila, épica y electrónica) y puedes subir tu propia canción. Se elige en <b>Vídeos para redes</b> y se escucha con «▶ Escuchar». Arriba a la derecha, el botón 🎵 pone música suave de fondo en la web.${enlace('anuncios', 'Abrir Vídeos para redes')}`;
+    }
     // Anuncios y vídeos
     if (tiene(t, 'video', 'reel', 'guion', 'anuncio', 'publicitar', 'publicidad', 'calendario', 'post', 'publicacion', 'promocion')) {
-      return `En <b>Anuncios y vídeos</b> tienes un vídeo animado con tus puntos fuertes (se descarga listo para Instagram o TikTok, con música), imágenes para publicar, un guion para grabar un reel, textos con hashtags y un calendario de 4 semanas.${enlace('anuncios', 'Abrir Anuncios y vídeos')}`;
+      return `En <b>Vídeos para redes</b> eliges TikTok, Reels o YouTube Shorts y te sale el vídeo con tus datos, con el formato, la duración y el texto de esa red. Puedes ponerle tu música (las escenas cambian al ritmo), tus fotos de fondo y el texto palabra a palabra.${enlace('anuncios', 'Abrir Vídeos para redes')}`;
     }
     // Ideas de marketing
     if (tiene(t, 'idea', 'campana', 'anuncio', 'redes', 'publicidad', 'comunicar', 'mensaje', 'marketing', 'acciones', 'instagram', 'tiktok') && ex.acciones) {

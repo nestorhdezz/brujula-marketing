@@ -228,5 +228,5 @@ const Extras = (() => {
     return { nombres, R, vif: nombres.map((_, j) => inv ? inv[j][j] : 1) };
   }
 
-  return { TEMAS, temaDe, metas, acciones, comentarios, comparar, tamano, calidad, fiabilidad, muestra, parecidos, pctAlto };
+  return { POS, NEG, NIEGA, tono, TEMAS, temaDe, metas, acciones, comentarios, comparar, tamano, calidad, fiabilidad, muestra, parecidos, pctAlto };
 })();

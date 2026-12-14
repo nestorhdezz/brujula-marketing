@@ -23,7 +23,7 @@
     luna: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', sol: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',
     menu: 'M3 6h18M3 12h18M3 18h18', subir: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12',
     cambiar: 'M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5', archivo: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6',
-    filtro: 'M3 5h18l-7 8v6l-4 2v-8z', video: 'M3 6h13v12H3zM16 10l5-3v10l-5-3', flecha: 'M5 12h14M13 6l6 6-6 6'
+    filtro: 'M3 5h18l-7 8v6l-4 2v-8z', video: 'M3 6h13v12H3zM16 10l5-3v10l-5-3', camiseta: 'M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z', regalo: 'M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z', estrella: 'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z', qr: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 18h2M18 14h3M6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6z', movil: 'M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2', nota: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', notaNo: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM3 3l18 18', flecha: 'M5 12h14M13 6l6 6-6 6'
   };
   const icono = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONOS[n]}"/></svg>`;
   const ponerIconos = (raiz = document) => $$('[data-icono]', raiz).forEach(e => { e.innerHTML = icono(e.dataset.icono); });
@@ -37,11 +37,15 @@
     { id: 'simulador', grupo: 'Herramientas', titulo: 'Simulador', icono: 'rayo', intro: 'Mueve la media de cada factor y mira cuánto cambiaría el objetivo. Sirve para probar escenarios.' },
     { id: 'metas', grupo: 'Herramientas', titulo: 'Calculadora de metas', icono: 'diana', intro: 'Elige a dónde quieres llegar y la brújula reparte la mejora entre los factores que más influyen.' },
     { id: 'acciones', grupo: 'Herramientas', titulo: 'Ideas de marketing', icono: 'bombilla', intro: 'Acciones concretas a partir de tus resultados: qué arreglar, qué comunicar y a quién dirigirse.' },
-    { id: 'anuncios', grupo: 'Herramientas', titulo: 'Anuncios y vídeos', icono: 'video', intro: 'Un vídeo animado con tus puntos fuertes listo para descargar, imágenes para redes, un guion para grabar un reel, textos y un calendario de publicaciones.' },
     { id: 'tipos', grupo: 'Clientes', titulo: 'Tipos de clientes', icono: 'personas', intro: '', si: r => r.tipos },
     { id: 'grupos', grupo: 'Clientes', titulo: 'Grupos', icono: 'tarta', intro: 'Compara el objetivo entre grupos, mira qué falla en cada uno y enfrenta dos grupos cara a cara.', si: r => r.segmentos.length },
     { id: 'evolucion', grupo: 'Clientes', titulo: 'Evolución', icono: 'linea', intro: '', si: r => r.evol },
     { id: 'comentarios', grupo: 'Clientes', titulo: 'Comentarios', icono: 'bocadillo', intro: 'De qué hablan los clientes, en qué tono y qué temas bajan el objetivo.', si: r => r.cfg.textos.length && (r.textos.length || extra.comentarios) },
+    { id: 'anuncios', grupo: 'Promoción', titulo: 'Vídeos para redes', icono: 'video', intro: 'Elige la red (TikTok, Reels o Shorts) y la brújula crea el vídeo con tus datos, tu música y tus fotos. También te da el texto para publicar, el guion para grabar y un calendario.' },
+    { id: 'wrapped', grupo: 'Promoción', titulo: 'Wrapped del cliente', icono: 'regalo', intro: 'Un enlace para que cada cliente cree su propio vídeo tipo Wrapped con tu marca y lo comparta en sus historias.' },
+    { id: 'resenas', grupo: 'Promoción', titulo: 'Bot de reseñas', icono: 'estrella', intro: 'Pega tus reseñas: el bot las clasifica en positivas, mixtas o negativas, avisa de las urgentes y escribe una respuesta para cada una.' },
+    { id: 'qr', grupo: 'Promoción', titulo: 'QR para reseñas', icono: 'qr', intro: 'Un cartel con QR para que tus clientes dejen su reseña en Google o TripAdvisor. Más reseñas, mejor posición y más datos para analizar.' },
+    { id: 'merch', grupo: 'Promoción', titulo: 'Tu marca y merchandising', icono: 'camiseta', intro: 'El nombre, el logo, el eslogan y los colores de tu marca, que se usan en toda la app, e ideas de merchandising sacadas de tus datos.' },
     { id: 'fiabilidad', grupo: 'Datos', titulo: 'Calidad y fiabilidad', icono: 'escudo', intro: 'Hasta qué punto se puede confiar en los resultados y cuántos datos harían falta para afinar más.' },
     { id: 'explorar', grupo: 'Datos', titulo: 'Explorar los datos', icono: 'tabla', intro: 'Las filas de tu archivo, con buscador y orden por columnas.' },
     { id: 'ajustes', grupo: 'Datos', titulo: 'Ajustes del análisis', icono: 'ajustes', intro: 'Revisa qué se analiza. La brújula ya ha elegido lo más probable; cambia lo que quieras y pulsa Analizar.', siempre: true },
@@ -213,7 +217,9 @@
     Object.keys(dibujos).forEach(k => delete dibujos[k]);
     pintarResumen(obj); pintarDiagnostico(); pintarPrioridades(obj); pintarFactores(obj);
     pintarSimulador(obj); pintarMetas(obj); pintarAcciones();
-    Anuncios.pintar(cuerpo('anuncios'), r, extra, { avisar }); pintarTipos(obj); pintarGrupos(obj);
+    Anuncios.pintar(cuerpo('anuncios'), r, extra, { avisar });
+    Merch.pintar(cuerpo('merch'), r, extra, { avisar }); Resenas.pintar(cuerpo('resenas'), r, extra, { avisar });
+    Promo.pintarQR(cuerpo('qr'), r, extra, { avisar }); Promo.pintarWrapped(cuerpo('wrapped'), r, extra, { avisar }); pintarTipos(obj); pintarGrupos(obj);
     pintarEvolucion(obj); pintarComentarios(obj); pintarFiabilidad(obj); pintarExplorar(); pintarMetodo();
   }
 
@@ -248,9 +254,9 @@
         <div class="leyenda"><span><i style="background:var(--c-mejorar)"></i>${s.nombres[2]}: ${Math.round(s.bajo)} %</span><span><i style="background:var(--c-gris)"></i>${s.nombres[1]}: ${Math.round(s.medio)} %</span><span><i style="background:var(--c-mantener)"></i>${s.nombres[0]}: ${Math.round(s.alto)} %</span></div>
         <p class="ayuda">${s.nps ? `NPS = ${Math.round(s.indice)}. ${s.indice >= 30 ? 'Es un buen resultado.' : s.indice >= 0 ? 'Hay más promotores que detractores, pero con margen.' : 'Hay más detractores que promotores: es la primera alarma.'}` : `Por cada cliente crítico hay ${s.bajo ? f2(s.alto / s.bajo, 1) : 'muchos'} satisfechos.${s.bajo >= 20 ? ' Uno de cada cinco o más es crítico: hay que responderles y arreglar lo que critican.' : ''}`}</p></article>` : ''}
       <div class="siguientes">
-        <a class="siguiente" href="#anuncios"><span>${icono('video')}</span><span><b>Crear un anuncio</b><small>Vídeo, imágenes y textos para redes con tus datos</small></span></a>
-        <a class="siguiente" href="#acciones"><span>${icono('bombilla')}</span><span><b>Ideas de marketing</b><small>${extra.acciones.length} acciones a partir de tus datos</small></span></a>
-        <a class="siguiente" href="#metas"><span>${icono('diana')}</span><span><b>Fijar una meta</b><small>Qué hace falta para llegar a la nota que quieras</small></span></a>
+        <a class="siguiente" href="#anuncios"><span>${icono('video')}</span><span><b>Vídeo para TikTok, Reels o Shorts</b><small>Con tus datos, tu música y tus fotos</small></span></a>
+        <a class="siguiente" href="#resenas"><span>${icono('estrella')}</span><span><b>Responder reseñas</b><small>El bot las clasifica y escribe la respuesta</small></span></a>
+        <a class="siguiente" href="#wrapped"><span>${icono('regalo')}</span><span><b>Wrapped del cliente</b><small>Que tus clientes hagan tu publicidad</small></span></a>
       </div>`;
     const leer = $('[data-escuchar]');
     if (!('speechSynthesis' in window)) leer.hidden = true;
@@ -542,7 +548,12 @@
       <li><strong>Evolución</strong>: media del objetivo por mes y recta de tendencia por mínimos cuadrados.</li>
       <li><strong>Comentarios</strong>: palabras que aparecen mucho más por debajo que por encima de la mediana del objetivo; temas por palabras clave; tono con un diccionario de palabras positivas y negativas que tiene en cuenta la negación.</li>
       <li><strong>Calidad y fiabilidad</strong>: intervalo de confianza del 95 % con la t de Student, tamaño de muestra n = (1,96 · s / margen)², atípicos con la regla de 1,5 veces el rango intercuartílico y VIF a partir de la inversa de la matriz de correlaciones.</li>
-      <li><strong>Anuncios y vídeos</strong>: el vídeo se dibuja fotograma a fotograma en un lienzo (canvas) y se graba con MediaRecorder; la música se genera con Web Audio. Solo usa los puntos fuertes de los datos: porcentajes de clientes en la parte alta de la escala de cada factor, satisfechos y una opinión con nota alta.</li>
+      <li><strong>Vídeos para redes</strong>: el vídeo se dibuja fotograma a fotograma en un lienzo (canvas) y se graba con MediaRecorder. Cada red tiene su formato y sus zonas ocupadas por los botones. Con una canción propia se detecta el ritmo (energía de los golpes y autocorrelación entre 70 y 180 pulsaciones por minuto) y cada escena dura un compás.</li>
+      <li><strong>Bot de reseñas</strong>: cada reseña se divide en frases; en cada frase se cuentan palabras positivas y negativas (teniendo en cuenta el «no») y se buscan los temas. Con eso se decide el tono, qué temas gustan y cuáles se critican. Las palabras de riesgo (intoxicación, robo, chinches…) la marcan como urgente. La respuesta se escribe con plantillas en español o en inglés.</li>
+      <li><strong>QR</strong>: el código se genera en el navegador siguiendo la norma ISO/IEC 18004 (modo byte, corrección de errores M, Reed-Solomon y la máscara con menos penalización).</li>
+      <li><strong>Wrapped del cliente</strong>: el enlace lleva el nombre, el eslogan y los colores de la marca. El vídeo se crea en el móvil del cliente y sus respuestas no se envían a ningún sitio.</li>
+      <li><strong>Merchandising</strong>: las ideas salen del punto fuerte de los datos (el factor con más clientes en la parte alta de la escala), del grupo que mejor lo pasa y del tipo de negocio.</li>
+      <li><strong>Música</strong>: los estilos se componen con osciladores y ruido filtrado de Web Audio (acordes, bajo, percusión y arpegios), así que no tienen derechos de autor. También se puede subir una canción propia.</li>
       <li><strong>Asistente</strong>: responde con reglas de palabras clave usando los resultados del análisis. El dictado y la lectura en voz alta usan las funciones de voz del propio navegador.</li>
     </ol><p>Una relación estadística no demuestra que un factor sea la causa. Las conclusiones indican por dónde empezar, y conviene comprobarlas con más datos.</p></article>`;
   }
@@ -573,6 +584,12 @@
     $('[data-tema] span').innerHTML = icono(t === 'oscuro' ? 'sol' : 'luna');
     try { localStorage.setItem('brujula-tema', t); } catch (e) {}
   }
+  // ---------- Música de fondo de la web ----------
+  function ponerBotonMusica() { $$('[data-musica-web]').forEach(bt => { const on = !!musicaOn; bt.innerHTML = icono(on ? 'nota' : 'notaNo'); bt.setAttribute('aria-pressed', on); bt.title = on ? 'Quitar la música de fondo' : 'Poner música de fondo'; bt.classList.toggle('sonando', on); }); }
+  let musicaOn = false;
+  $$('[data-musica-web]').forEach(bt => bt.addEventListener('click', () => { musicaOn = Musica.fondoWeb(!musicaOn); if (musicaOn) Musica.parar(); ponerBotonMusica(); avisar(musicaOn ? '🎵 Música de fondo puesta' : 'Música de fondo quitada'); }));
+  document.addEventListener('brujula:musica-web', () => { musicaOn = false; ponerBotonMusica(); });
+  ponerBotonMusica();
   $('[data-tema]').addEventListener('click', () => ponerTema(document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro'));
 
   // ---------- Impresión: se muestran y dibujan todas las secciones ----------
@@ -603,5 +620,18 @@
   window.addEventListener('resize', () => { clearTimeout(window._rt); window._rt = setTimeout(() => dibujos[actual] && dibujos[actual](), 200); });
 
   // Para el asistente: ir a una sección
+  // ---------- App instalable (PWA) ----------
+  let instalar = null;
+  const verInstalar = v => $$('[data-instalar]').forEach(b => { b.hidden = !v; });
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; verInstalar(true); });
+  window.addEventListener('appinstalled', () => { instalar = null; verInstalar(false); avisar('¡App instalada! Ya la tienes con su icono'); });
+  const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent), instalada = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (esIOS && !instalada) verInstalar(true);
+  $$('[data-instalar]').forEach(b => b.addEventListener('click', async () => {
+    if (instalar) { instalar.prompt(); const r_ = await instalar.userChoice; if (r_.outcome === 'accepted') verInstalar(false); instalar = null; }
+    else avisar(esIOS ? 'En el iPhone: pulsa Compartir y luego «Añadir a pantalla de inicio»' : 'Abre el menú del navegador y elige «Instalar app»');
+  }));
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
   window.Brujula = { ir, vistas: VISTAS.map(v => ({ id: v.id, titulo: v.titulo })) };
 })();
