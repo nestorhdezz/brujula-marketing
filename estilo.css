@@ -476,3 +476,4 @@ td.texto-largo{max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:
 .mk-ideas .mk-idea header div{padding:0;background:none;border-radius:0}
 .mk-ideas .mk-idea header span{font-size:24px}
 .mk-ideas .mk-idea header b{margin:0}
+.an-modo-ayuda{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:rgba(108,60,240,.08);font-size:13.5px;color:var(--tinta)}
