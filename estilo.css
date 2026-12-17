@@ -347,7 +347,7 @@ td.texto-largo{max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:
 /* ---------- Informe en PDF ---------- */
 @media print{
   :root,[data-tema="oscuro"]{--fondo-app:#fff;--fondo:#fff;--panel2:#f4f6f5;--tinta:#111;--suave:#555;--linea:#ddd;--titulo:#2d1b69;--sombra:none;--rejilla:#e9eeea}
-  .lateral,.barra,.asis,.toast,.velo,.siguientes,.botones,[data-no-imprimir],#v-ajustes,#v-explorar,#v-metodo{display:none!important}
+  .lateral,header.barra,.asis,.toast,.velo,.siguientes,.botones,[data-no-imprimir],#v-ajustes,#v-explorar,#v-metodo{display:none!important}
   .app{display:block}.vistas{padding:0;max-width:none}
   .vista{display:block!important;animation:none;break-before:page}
   .vista:first-child{break-before:auto}
@@ -477,3 +477,28 @@ td.texto-largo{max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:
 .mk-ideas .mk-idea header span{font-size:24px}
 .mk-ideas .mk-idea header b{margin:0}
 .an-modo-ayuda{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:rgba(108,60,240,.08);font-size:13.5px;color:var(--tinta)}
+
+/* ---------- Informe del análisis ---------- */
+.inf-cabecera{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;background:linear-gradient(135deg,var(--titulo),#4b2aa8);color:#fff;border:none}
+.inf-cabecera h2{margin:4px 0 6px;font:400 30px/1.15 "DM Serif Display",Georgia,serif;color:#fff}
+.inf-cabecera p{margin:0;color:#e4ddfb;font-size:14px}
+.inf-ceja{text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:12px!important;color:#c8f560!important}
+.inf-cabecera .boton-suave{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)}
+.inf-indice{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inf-indice b{margin-right:6px}
+.inf-indice button{font:600 13px Inter,Arial,sans-serif;background:var(--panel2);color:var(--tinta);border:1px solid var(--linea);border-radius:999px;padding:6px 12px;cursor:pointer}
+.inf-indice button:hover,.inf-indice button:focus-visible{border-color:var(--oro);outline:none}
+.inf-fase{font:400 24px "DM Serif Display",Georgia,serif;color:var(--titulo);margin:26px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--linea);scroll-margin-top:90px}
+.inf-bloque h3{margin:0 0 10px}
+.inf-bloque p{line-height:1.6;margin:0 0 10px}
+.inf-bloque .tabla,.inf-bloque .grafico{margin:12px 0}
+.inf-lista{margin:0;padding-left:22px;display:grid;gap:6px;line-height:1.55}
+.inf-pie{color:var(--suave);font-size:12.5px;text-align:center;margin:18px 0 6px}
+@media print{
+  body.solo-informe .vista:not(#v-informe){display:none!important}
+  body.solo-informe #v-informe{break-before:auto}
+  body.solo-informe #v-informe>.intro{display:none}
+  .inf-cabecera{background:#fff!important;color:#111;border:1px solid #ccc}
+  .inf-cabecera h2{color:#2d1b69}.inf-cabecera p{color:#444}.inf-ceja{color:#4b2aa8!important}
+  .inf-fase{break-after:avoid}.inf-bloque{break-inside:auto}
+}

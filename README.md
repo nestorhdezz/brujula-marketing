@@ -15,6 +15,7 @@ La aplicación funciona como un panel: a la izquierda hay un menú con las secci
 **Resumen**
 - **Plan de mejora**: nota de salud de 0 a 100, qué está fallando, qué funciona bien, plan paso a paso y cuánto subiría el objetivo si se aplica. Se puede escuchar en voz alta.
 - **Diagnóstico**: las conclusiones escritas con palabras, ordenadas por prioridad.
+- **Informe del análisis**: el análisis completo contado como un informe por fases (comprensión del negocio, comprensión de los datos, preparación, modelado, evaluación, despliegue y conclusiones), con preguntas como títulos, tablas y gráficos. Se descarga en PDF o se copia como texto.
 
 **Prioridades**
 - **Matriz de prioridades** (análisis importancia-desempeño): cruza el peso de cada factor con su nivel actual y lo clasifica en «Mejorar ya», «Mantener y comunicar», «Vigilar» o «Poca prioridad».

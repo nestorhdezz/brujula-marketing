@@ -94,7 +94,7 @@
       }
     }
     // Ir a una sección: «llévame a la matriz», «abre el simulador»
-    const IR = [['matriz', 'prioridades'], ['prioridad', 'prioridades'], ['simulador', 'simulador'], ['meta', 'metas'], ['idea', 'acciones'], ['campana', 'acciones'], ['tipo', 'tipos'],
+    const IR = [['informe', 'informe'], ['memoria', 'informe'], ['matriz', 'prioridades'], ['prioridad', 'prioridades'], ['simulador', 'simulador'], ['meta', 'metas'], ['idea', 'acciones'], ['campana', 'acciones'], ['tipo', 'tipos'],
       ['grupo', 'grupos'], ['evolucion', 'evolucion'], ['comentario', 'comentarios'], ['calidad', 'fiabilidad'], ['fiabilidad', 'fiabilidad'], ['tabla de datos', 'explorar'], ['merch', 'merch'], ['camiseta', 'merch'], ['marca', 'merch'], ['anuncio', 'anuncios'], ['video', 'anuncios'], ['resena', 'resenas'], ['bot', 'resenas'], ['qr', 'qr'], ['wrapped del cliente', 'wrapped'], ['datos', 'explorar'],
       ['ajuste', 'ajustes'], ['metodo', 'metodo'], ['diagnostico', 'diagnostico'], ['plan', 'resumen'], ['resumen', 'resumen'], ['peso', 'factores'], ['factores', 'factores']];
     if (window.Brujula && /(llevame|abre|abreme|ensename|muestrame|ir a |ve a |vamos a|quiero ver|pon la|pon el)/.test(t)) {

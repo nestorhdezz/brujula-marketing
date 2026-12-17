@@ -1,6 +1,6 @@
 // Service worker de la Brújula: guarda la app para que funcione sin conexión.
 // Primero intenta la red (así siempre se ve la última versión) y, si no hay internet, usa lo guardado.
-const CACHE = 'brujula-v6';
+const CACHE = 'brujula-v8';
 const ARCHIVOS = ['./', 'index.html', 'estilo.css', 'estadistica.js', 'datos.js', 'analisis.js', 'extras.js', 'graficos.js', 'musica.js', 'marca.js', 'qr.js',
   'anuncios.js', 'resenas.js', 'promo.js', 'app.js', 'asistente.js', 'cliente.html', 'cliente.js', 'manifest.webmanifest',
   'icono-192.png', 'icono-512.png', 'icono-maskable.png', 'icono-apple.png', 'opiniones_hotel.csv', 'encuesta_tienda_inventada.csv'];

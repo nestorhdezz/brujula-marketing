@@ -18,7 +18,7 @@
     tarta: 'M21 15.5A9.5 9.5 0 1 1 8.5 2.9M21.5 12A9.5 9.5 0 0 0 12 2.5V12z', linea: 'M3 17l5-6 4 4 8-9M15 6h5v5',
     bocadillo: 'M20 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z', escudo: 'M12 21s7.5-3.5 7.5-9.5V5.5L12 3 4.5 5.5v6C4.5 17.5 12 21 12 21zM9 12l2 2 4-4',
     tabla: 'M3 4h18v16H3zM3 10h18M3 15h18M9 4v16', ajustes: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
-    info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16v-5M12 8h.01', copiar: 'M9 9h11v11H9zM5 15H4V4h11v1',
+    info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16v-5M12 8h.01', informe: 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8M9 9h3', copiar: 'M9 9h11v11H9zM5 15H4V4h11v1',
     csv: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5', descargar: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
     luna: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', sol: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',
     menu: 'M3 6h18M3 12h18M3 18h18', subir: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12',
@@ -32,6 +32,7 @@
   const VISTAS = [
     { id: 'resumen', grupo: 'Resumen', titulo: 'Plan de mejora', icono: 'casa', intro: 'Lo más importante de tus datos en un vistazo: cómo vas, qué falla, qué funciona y qué hacer.' },
     { id: 'diagnostico', grupo: 'Resumen', titulo: 'Diagnóstico', icono: 'lista', intro: 'Las conclusiones del análisis, explicadas con palabras.' },
+    { id: 'informe', grupo: 'Resumen', titulo: 'Informe del análisis', icono: 'informe', intro: 'El análisis completo contado como un informe, fase a fase: qué se quiere saber, qué datos hay, cómo se preparan, qué se encuentra, hasta dónde es fiable y qué se propone. Se puede descargar en PDF.' },
     { id: 'prioridades', grupo: 'Prioridades', titulo: 'Matriz de prioridades', icono: 'matriz', intro: 'Cada punto es un factor. Arriba están los que más pesan y a la izquierda los que peor nivel tienen. Lo de la zona sombreada es lo que hay que mejorar ya.' },
     { id: 'factores', grupo: 'Prioridades', titulo: 'Peso de los factores', icono: 'barras', intro: 'Cuánto subiría el objetivo al mejorar cada factor y cuánto pesa cada uno en la regresión.' },
     { id: 'simulador', grupo: 'Herramientas', titulo: 'Simulador', icono: 'rayo', intro: 'Mueve la media de cada factor y mira cuánto cambiaría el objetivo. Sirve para probar escenarios.' },
@@ -215,7 +216,7 @@
   function pintarTodo() {
     const obj = Datos.bonito(r.objetivo);
     Object.keys(dibujos).forEach(k => delete dibujos[k]);
-    pintarResumen(obj); pintarDiagnostico(); pintarPrioridades(obj); pintarFactores(obj);
+    pintarResumen(obj); pintarDiagnostico(); pintarInforme(obj); pintarPrioridades(obj); pintarFactores(obj);
     pintarSimulador(obj); pintarMetas(obj); pintarAcciones();
     Anuncios.pintar(cuerpo('anuncios'), r, extra, { avisar });
     Merch.pintar(cuerpo('merch'), r, extra, { avisar }); Resenas.pintar(cuerpo('resenas'), r, extra, { avisar });
@@ -233,7 +234,7 @@
         <article class="tarjeta hero">
           <div class="salud" style="--v:${p.salud};--col:${col}" role="img" aria-label="Salud ${p.salud} de 100"><div><b>${p.salud}</b><span>de 100</span></div></div>
           <div><h2>${p.veredicto}</h2>
-            <p>${esc(obj)} medio: <strong>${f2(r.my)}</strong> en una escala de ${f2(p.escala.min, 0)} a ${f2(p.escala.max, 0)}.</p>
+            <p>Media de ${esc(obj).toLowerCase()}: <strong>${f2(r.my)}</strong> en una escala de ${f2(p.escala.min, 0)} a ${f2(p.escala.max, 0)}.</p>
             ${sube > 0.005 ? `<p class="meta">Con el plan: <strong>${f2(r.my)}</strong><span>→</span><strong>${f2(p.nuevo)}</strong> <em>+${f2(sube)}</em></p>` : ''}
             <div class="botones"><button type="button" class="boton boton-suave peq" data-escuchar>🔊 Escuchar el plan</button><button type="button" class="boton boton-suave peq" data-preguntar>💬 Preguntar al asistente</button></div></div>
         </article>
@@ -277,7 +278,7 @@
   function textoCopiar() {
     const p = r.plan, obj = Datos.bonito(r.objetivo);
     return [`BRÚJULA DE MARKETING · ${nombreArchivo}${filtro ? ` (solo ${filtro.split('\u0001')[1]})` : ''}`, '',
-      `${p.veredicto} · salud ${p.salud}/100`, `${obj} medio: ${f2(r.my)}${p.nuevo - r.my > 0.005 ? ` → ${f2(p.nuevo)} con el plan` : ''}`, '',
+      `${p.veredicto} · salud ${p.salud}/100`, `Media de ${obj.toLowerCase()}: ${f2(r.my)}${p.nuevo - r.my > 0.005 ? ` → ${f2(p.nuevo)} con el plan` : ''}`, '',
       'QUÉ ESTÁ FALLANDO', ...p.falla.map(t => `- ${t}`), '', 'QUÉ FUNCIONA BIEN', ...(p.bien.length ? p.bien.map(t => `- ${t}`) : ['- Nada destacado']), '',
       'QUÉ HACER', ...p.pasos.map((x, i) => `${i + 1}. ${x.cuando}: ${x.que}`)].join('\n');
   }
@@ -285,6 +286,135 @@
   // ---------- Diagnóstico ----------
   function pintarDiagnostico() {
     cuerpo('diagnostico').innerHTML = `<ol class="conclusiones">${r.conclusiones.map(c => `<li class="c-${c.tipo}">${c.texto}</li>`).join('')}</ol>${r.avisos.map(a => `<p class="aviso">⚠ ${esc(a)}</p>`).join('')}`;
+  }
+
+  // ---------- Informe del análisis: las fases de CRISP-DM contadas con preguntas ----------
+  function pintarInforme(obj) {
+    const o = esc(obj.toLowerCase()), p = r.plan, s = r.satis, c = extra.calidad, fi = extra.fiab, k = extra.comentarios, cf = r.cfg;
+    const y = (xs, f) => { const v = xs.map(f); return v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + ' y ' + v[v.length - 1]; };
+    const papel = n => n === r.objetivo ? 'Objetivo' : cf.factores.includes(n) ? 'Factor' : cf.segmentos.includes(n) ? 'Grupo' : cf.textos.includes(n) ? 'Comentario' : n === cf.fecha ? 'Fecha' : 'No se usa';
+    const sig = r.factores.filter(f => f.sig && f.beta > 0).sort((a, b) => b.beta - a.beta);
+    const porPeso = [...r.factores].sort((a, b) => b.beta - a.beta);
+    const de = g => r.factores.filter(f => f.grupo === g);
+    const seg = r.segmentos[0], t = r.tipos, e = r.evol;
+    const rango = p.escala.max - p.escala.min, margen = rango > 0 ? rango * 0.05 : r.sy / 2;
+    const vif = extra.parecidos ? extra.parecidos.vif.map((v, j) => ({ nombre: extra.parecidos.nombres[j], v })).filter(x => x.v > 5) : [];
+    const fecha = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+    const sil = t ? (t.sil < 0.25 ? 'casi no se distinguen' : t.sil < 0.5 ? 'se distinguen poco' : t.sil < 0.7 ? 'se distinguen bastante bien' : 'se distinguen muy bien') : '';
+    const r2 = r.reg ? r.reg.r2 : null;
+    const acc = extra.acciones.filter(a => a.meta || a.kpi).slice(0, 6);
+    const apartados = [];
+    let n1 = 0, n2 = 0;
+    const fase = (titulo, contenido) => { n1++; n2 = 0; apartados.push({ id: `inf-${n1}`, titulo: `${n1}. ${titulo}` }); return `<h2 class="inf-fase" id="inf-${n1}">${n1}. ${titulo}</h2>${contenido()}`; };
+    const pregunta = (titulo, html) => { n2++; return `<article class="tarjeta inf-bloque"><h3>${n1}.${n2} ${titulo}</h3>${html}</article>`; };
+
+    let html = `<div class="inf-cabecera tarjeta">
+      <div><p class="inf-ceja">Informe del análisis</p><h2>¿Qué hay que mejorar en ${o}?</h2>
+      <p>${esc(nombreArchivo)}${filtro ? ` · solo «${esc(filtro.split('\u0001')[1])}»` : ''} · ${r.n} filas analizadas · ${fecha}</p></div>
+      <div class="botones" data-no-imprimir><button type="button" class="boton peq" data-inf-pdf>⬇ Descargar en PDF</button><button type="button" class="boton boton-suave peq" data-inf-copiar>Copiar el texto</button></div></div>`;
+
+    html += fase('Comprensión del negocio', () =>
+      pregunta('¿Qué se quiere saber?', `<p>Se analiza el archivo <strong>${esc(nombreArchivo)}</strong> para saber qué hace subir o bajar <strong>${o}</strong> y por dónde conviene empezar a mejorar.</p>`) +
+      pregunta('Objetivos', `<ol class="inf-lista">
+        <li>Medir el nivel actual de ${o}.</li>
+        ${cf.factores.length ? `<li>Encontrar qué factores pesan más en ${o}.</li>` : ''}
+        ${seg ? `<li>Ver si hay grupos de clientes con un resultado peor.</li>` : ''}
+        ${t ? `<li>Descubrir qué tipos de clientes hay.</li>` : ''}
+        ${k ? `<li>Conocer de qué hablan los clientes en sus comentarios.</li>` : ''}
+        <li>Proponer acciones concretas y cómo medirlas.</li></ol>`));
+
+    html += fase('Comprensión de los datos', () =>
+      pregunta('¿Qué datos hay?', `<p>El archivo tiene <strong>${c.total} filas</strong> y <strong>${columnas.length} columnas</strong>. La brújula reconoce el tipo de cada columna y el papel que tiene en el análisis:</p>
+        <div class="tabla"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Papel</th><th>Valores distintos</th><th>Vacíos</th></tr></thead><tbody>
+        ${columnas.map(x => `<tr><td>${B(x.nombre)}</td><td>${ETIQ[x.tipo] || x.tipo}</td><td>${papel(x.nombre)}</td><td>${x.unicos}</td><td>${x.faltan || '—'}</td></tr>`).join('')}</tbody></table></div>`) +
+      pregunta(`¿Cómo está ${o}?`, `<p>La media de ${o} es <strong>${f2(r.my)}</strong> en una escala de ${f2(p.escala.min, 0)} a ${f2(p.escala.max, 0)}, con una desviación típica de ${f2(r.sy)}.${s ? ` El ${Math.round(s.alto)} % de los casos son ${esc(s.nombres[0].toLowerCase())}, el ${Math.round(s.medio)} % ${esc(s.nombres[1].toLowerCase())} y el ${Math.round(s.bajo)} % ${esc(s.nombres[2].toLowerCase())}.` : ''}</p>
+        ${s ? `<div class="apilada">${[[s.bajo, 'var(--c-mejorar)'], [s.medio, 'var(--c-gris)'], [s.alto, 'var(--c-mantener)']].map(([v, col]) => v > 0 ? `<i style="flex:${v};background:${col}">${v >= 8 ? Math.round(v) + ' %' : ''}</i>` : '').join('')}</div>
+        <p class="ayuda">${s.nps ? `NPS = ${Math.round(s.indice)} (de −100 a 100).` : `Por cada cliente crítico hay ${s.bajo ? f2(s.alto / s.bajo, 1) : 'muchos'} satisfechos.`}</p>` : ''}`));
+
+    html += fase('Preparación de los datos', () =>
+      pregunta('¿Faltan datos o hay valores raros?', `<p>Se usan las <strong>${r.n} filas</strong> que tienen ${o} y todos los factores${r.total > r.n ? `; se quedan fuera ${r.total - r.n} (${f2(c.incompletas, 0)} %) por tener algún dato vacío` : '. No falta ningún dato'}. ${c.dup ? `Hay ${c.dup} filas repetidas.` : 'No hay filas repetidas.'} ${c.atipicos.length ? `Aparecen valores atípicos (regla de 1,5 veces el rango intercuartílico) en ${y(c.atipicos, a => `${b(a.nombre)} (${a.n})`)}.` : 'No aparecen valores atípicos en los factores.'}</p>
+        <p>La nota de calidad de los datos es <strong>${c.puntos} de 100</strong> (${esc(c.nota.toLowerCase())}).</p>`) +
+      pregunta('¿Hay factores que repiten información?', `<p>${vif.length ? `${y(vif, x => `${b(x.nombre)} (VIF = ${f2(x.v, 1)})`)} comparten mucha información con otros factores, así que su peso por separado se lee con cuidado.` : 'Ningún factor tiene un VIF mayor que 5: no se repiten información entre ellos de forma preocupante.'}</p>${r.avisos.map(a => `<p class="aviso">⚠ ${esc(a)}</p>`).join('')}`));
+
+    const modelo = () => {
+    let modelo = pregunta('¿Qué se quiere predecir y cómo?', `<p>${r.reg ? `Se ajusta una <strong>regresión lineal múltiple</strong> con ${o} como variable objetivo y ${r.factores.length} factores. Para comparar factores medidos en escalas distintas se usa el coeficiente tipificado (β).` : 'Con estos datos no se puede ajustar una regresión múltiple, así que se usan correlaciones simples entre cada factor y el objetivo.'}</p>`);
+    if (r.factores.length) {
+      modelo += pregunta(`¿Qué factores pesan más en ${o}?`, `<p>${r.reg ? `Los factores explican el <strong>${Math.round(r2 * 100)} %</strong> de la variación de ${o} (R² ajustado = ${f2(r.reg.r2aj)}; contraste F con p ${pv(r.reg.pf)}). ` : ''}${sig.length ? `Influyen de forma significativa (p &lt; 0,05) ${sig.length} de ${r.factores.length} factores; por orden de peso: ${y(sig, f => `<strong>${b(f.nombre)}</strong>`)}.` : 'Ningún factor influye de forma significativa con estos datos.'}</p>
+        <div class="grafico" data-g-inf-peso></div>
+        <div class="tabla"><table><thead><tr><th>Factor</th><th>Media</th><th>r</th><th>β</th><th>p-valor</th><th>Prioridad</th></tr></thead><tbody>
+        ${porPeso.map(f => `<tr><td>${B(f.nombre)}</td><td>${f2(f.media)}</td><td>${f2(f.r)}</td><td>${f2(f.beta)}</td><td class="${f.sig ? 'si' : ''}">${pv(f.p)}</td><td><span class="grupo" style="--c:${Graf.COLOR[f.grupo]}">${f.grupo}</span></td></tr>`).join('')}</tbody></table></div>`);
+      modelo += pregunta('¿Qué hay que mejorar primero?', `<p>Se cruza el peso de cada factor con su nivel actual (matriz de importancia y desempeño). ${de('Mejorar ya').length ? `Lo que hay que mejorar ya es ${y(de('Mejorar ya'), f => `<strong>${b(f.nombre)}</strong>`)}: ${de('Mejorar ya').length > 1 ? 'pesan mucho y están' : 'pesa mucho y está'} por debajo del resto.` : 'Ningún factor que pese mucho está flojo.'} ${de('Mantener y comunicar').length ? `En cambio, ${y(de('Mantener y comunicar'), f => `<strong>${b(f.nombre)}</strong>`)} pesa${de('Mantener y comunicar').length > 1 ? 'n' : ''} mucho y está${de('Mantener y comunicar').length > 1 ? 'n' : ''} bien: conviene mantener${de('Mantener y comunicar').length > 1 ? 'los' : 'lo'} y comunicar${de('Mantener y comunicar').length > 1 ? 'los' : 'lo'}.` : ''}</p>
+        <div class="grafico" data-g-inf-matriz></div>`);
+    }
+    if (seg) {
+      const lg = seg.lista, mejor = lg[0], peor = lg[lg.length - 1];
+      modelo += pregunta(`¿Hay grupos con peor resultado?`, `<p>Se compara ${o} según <strong>${b(seg.nombre)}</strong> con un ANOVA de un factor. ${seg.p < 0.05 ? `Las diferencias son significativas (F = ${f2(seg.f)}, p ${pv(seg.p)})${seg.eta2 ? ` y ${b(seg.nombre)} explica el ${Math.round(seg.eta2 * 100)} % de la variación` : ''}. El mejor grupo es «${esc(mejor.grupo)}» (${f2(mejor.media)}) y el peor, «${esc(peor.grupo)}» (${f2(peor.media)}).` : `No hay diferencias significativas (p = ${pv(seg.p)}): la media de ${o} es parecida en todos los grupos. Aun así, la media va de ${f2(peor.media)} en «${esc(peor.grupo)}» a ${f2(mejor.media)} en «${esc(mejor.grupo)}».`}</p>
+        <div class="grafico" data-g-inf-seg></div>`);
+    }
+    if (t) {
+      modelo += pregunta('¿Qué tipos de clientes hay?', `<p>Con k-medias sobre los factores tipificados salen <strong>${t.k} tipos de clientes</strong>. La silueta es ${f2(t.sil)}: los grupos ${sil}.</p>
+        <ul class="inf-lista">${t.grupos.map(g => `<li><strong>${esc(g.nombre)}</strong> (${Math.round(g.pct)} % de los casos, media de ${o} de ${f2(g.media)})${g.destaca.length ? `: destacan en ${y(g.destaca, b)}` : ''}${g.falla.length ? `${g.destaca.length ? ' y' : ':'} flojean en ${y(g.falla, b)}` : ''}.</li>`).join('')}</ul>`);
+    }
+    if (k) {
+      const temas = k.temas.slice(0, 6);
+      modelo += pregunta('¿De qué hablan los clientes?', `<p>Se leen ${k.n} comentarios. El ${Math.round(k.pos)} % tiene un tono positivo, el ${Math.round(k.neg)} % negativo y el resto es neutro. ${temas.length ? `Los temas que más salen son ${y(temas.slice(0, 3), x => `${esc(x.nombre.toLowerCase())} (${Math.round(x.pct)} %)`)}.` : ''}</p>
+        ${temas.length ? `<div class="tabla"><table><thead><tr><th>Tema</th><th>Lo mencionan</th><th>En tono negativo</th><th>${esc(obj)} con el tema</th><th>Sin el tema</th></tr></thead><tbody>
+        ${temas.map(x => `<tr><td>${x.icono} ${esc(x.nombre)}</td><td>${Math.round(x.pct)} %</td><td>${Math.round(x.neg)} %</td><td>${f2(x.media)}</td><td>${f2(x.mediaSin)}</td></tr>`).join('')}</tbody></table></div>` : ''}`);
+    }
+    if (e) {
+      modelo += pregunta(`¿Cómo evoluciona ${o}?`, `<p>${e.p < 0.1 ? `La tendencia es <strong>${e.pendiente > 0 ? 'al alza' : 'a la baja'}</strong>: ${e.pendiente > 0 ? 'sube' : 'baja'} unos ${f2(Math.abs(e.pendiente))} puntos al mes (p = ${pv(e.p)}).` : `No hay una tendencia clara (p = ${pv(e.p)}): los cambios entre meses pueden ser casualidad.`}</p>`);
+    }
+    return modelo;
+    };
+    html += fase('Modelado', modelo);
+
+    html += fase('Evaluación', () =>
+      pregunta('¿Hasta dónde son fiables los resultados?', `<p>Con ${r.n} casos, la media de ${o} se conoce con un margen de <strong>±${f2(fi.margen)}</strong> al 95 % de confianza: está entre ${f2(fi.ic[0])} y ${f2(fi.ic[1])}. Para bajar el margen a ±${f2(margen)} harían falta unas ${Extras.muestra(r.sy, margen)} respuestas.</p>
+        ${r.reg ? `<p>${r2 < 0.3 ? `Los factores explican poco de la variación de ${o} (R² = ${f2(r2)}): hay otras cosas que influyen y que no están en el archivo.` : r2 < 0.6 ? `Los factores explican una parte importante de la variación de ${o} (R² = ${f2(r2)}), pero no toda.` : `Los factores explican la mayor parte de la variación de ${o} (R² = ${f2(r2)}).`}</p>` : ''}`) +
+      pregunta('Discusión crítica', `<ul class="inf-lista">
+        <li>Una relación estadística no demuestra que un factor sea la causa: el análisis indica por dónde empezar.</li>
+        <li>La regresión supone relaciones lineales entre los factores y ${o}.</li>
+        ${k ? '<li>Los comentarios se analizan por palabras clave: no se entiende la ironía ni el contexto de cada frase.</li>' : ''}
+        ${r.n < 100 ? `<li>La muestra es pequeña (${r.n} casos), así que posiblemente algunos efectos pequeños no se detectan.</li>` : ''}
+        <li>Los datos son los del archivo: si no representan a todos los clientes, las conclusiones tampoco.</li></ul>`));
+
+    html += fase('Despliegue', () =>
+      pregunta('¿Qué se propone hacer?', `<ol class="pasos">${p.pasos.map(x => `<li><span>${esc(x.cuando)}</span>${esc(x.que)}</li>`).join('')}</ol>
+        ${p.nuevo - r.my > 0.005 ? `<p>Si se aplica el plan, ${o} podría pasar de <strong>${f2(r.my)}</strong> a <strong>${f2(p.nuevo)}</strong>. Es una estimación del modelo, no un resultado garantizado.</p>` : ''}`) +
+      (acc.length ? pregunta('¿Cómo se mide si funciona?', `<div class="tabla"><table><thead><tr><th>Acción</th><th>Meta</th><th>Indicador</th></tr></thead><tbody>
+        ${acc.map(a => `<tr><td>${a.icono || ''} ${esc(a.titulo)}</td><td>${esc(a.meta || '—')}</td><td>${esc(a.kpi || '—')}</td></tr>`).join('')}</tbody></table></div>`) : '') +
+      pregunta('¿Cómo se comunica?', `<p>Con estos resultados, desde la propia brújula se pueden crear <strong>vídeos para redes</strong>, responder las <strong>reseñas</strong>, preparar <strong>carteles con QR</strong> para conseguir más opiniones y el <strong>Wrapped del cliente</strong> para que los clientes compartan la marca.</p>`));
+
+    html += fase('Conclusiones', () =>
+      `<article class="tarjeta inf-bloque"><p><strong>${esc(p.veredicto)}</strong>: la salud de ${o} es de <strong>${p.salud} sobre 100</strong>.</p>
+        <ol class="conclusiones">${r.conclusiones.slice(0, 6).map(x => `<li class="c-${x.tipo}">${x.texto}</li>`).join('')}</ol></article>`);
+    html += `<p class="inf-pie">Informe generado con la Brújula de marketing el ${fecha}. Todos los cálculos se hacen en el navegador: los datos no salen del ordenador.</p>`;
+
+    const indice = `<nav class="tarjeta inf-indice" data-no-imprimir><b>Índice</b>${apartados.map(a => `<button type="button" data-inf-ir="${a.id}">${esc(a.titulo)}</button>`).join('')}</nav>`;
+    const c0 = cuerpo('informe');
+    c0.innerHTML = html.replace('</div></div>', '</div></div>' + indice);
+    $$('[data-inf-ir]', c0).forEach(bt => bt.addEventListener('click', () => $('#' + bt.dataset.infIr, c0).scrollIntoView({ behavior: 'smooth', block: 'start' })));
+    $('[data-inf-pdf]', c0).addEventListener('click', () => {
+      document.body.classList.add('solo-informe');
+      const quitar = () => { document.body.classList.remove('solo-informe'); window.removeEventListener('afterprint', quitar); };
+      window.addEventListener('afterprint', quitar);
+      window.print();
+      setTimeout(quitar, 1500);
+    });
+    $('[data-inf-copiar]', c0).addEventListener('click', () => {
+      const clon = c0.cloneNode(true); $$('[data-no-imprimir], .grafico', clon).forEach(x => x.remove());
+      navigator.clipboard.writeText(clon.innerText.replace(/\n{3,}/g, '\n\n')).then(() => avisar('Texto del informe copiado'), () => avisar('No se ha podido copiar', true));
+    });
+    dibujos.informe = () => {
+      const g = $('[data-g-inf-peso]', c0);
+      if (g) Graf.barras(g, porPeso.map(f => ({ etiqueta: Datos.bonito(f.nombre), valor: f.beta, apagada: !f.sig, color: f.beta >= 0 ? 'var(--c-mantener)' : 'var(--c-mejorar)',
+        tip: `<b>${B(f.nombre)}</b><br>β = ${f2(f.beta)}<br>p-valor = ${pv(f.p)}` })), { titulo: 'Peso de cada factor' });
+      const m = $('[data-g-inf-matriz]', c0);
+      if (m) Graf.matriz(m, r.factores, r.cortes, `Matriz de prioridades de ${obj}`);
+      const sg = $('[data-g-inf-seg]', c0);
+      if (sg && seg) Graf.barras(sg, seg.lista.slice(0, 10).map(x => ({ etiqueta: `${x.grupo} (${x.n})`, valor: x.media, apagada: seg.p >= 0.05,
+        color: x.media < r.my ? 'var(--c-mejorar)' : 'var(--c-mantener)', tip: `<b>${esc(x.grupo)}</b><br>Media: ${f2(x.media)}<br>${x.n} casos` })), { titulo: `Media de ${obj} por ${Datos.bonito(seg.nombre)}` });
+    };
   }
 
   // ---------- Prioridades ----------
@@ -489,7 +619,7 @@
         ${q.vacios.length ? `<p class="ayuda" style="margin:0">Columnas con huecos: ${q.vacios.slice(0, 4).map(v => `${B(v.nombre)} (${Math.round(v.pct)} %)`).join(', ')}.</p>` : '<p class="ayuda" style="margin:0">No hay columnas con huecos.</p>'}
         ${q.atipicos.length ? `<p class="ayuda" style="margin:6px 0 0">Atípicos (regla del rango intercuartílico): ${q.atipicos.slice(0, 4).map(a => `${B(a.nombre)} (${a.n})`).join(', ')}.</p>` : ''}</article>
       <article class="tarjeta"><h3>Margen de error</h3>
-        <p>${esc(obj)} medio: <strong>${f2(r.my)}</strong>. Con un 95 % de confianza, la media real está entre <strong>${f2(fi.ic[0])}</strong> y <strong>${f2(fi.ic[1])}</strong> (± ${f2(fi.margen)}).</p>
+        <p>Media de ${esc(obj).toLowerCase()}: <strong>${f2(r.my)}</strong>. Con un 95 % de confianza, la media real está entre <strong>${f2(fi.ic[0])}</strong> y <strong>${f2(fi.ic[1])}</strong> (± ${f2(fi.margen)}).</p>
         ${fi.margenSatis !== undefined ? `<p>El porcentaje de ${r.satis.nombres[0].split(' ')[0].toLowerCase()} (${Math.round(r.satis.alto)} %) tiene un margen de ± ${f2(fi.margenSatis, 1)} puntos.</p>` : ''}
         <h3 style="font-size:17px;margin-top:14px">¿Cuántas respuestas hacen falta?</h3>
         <div class="tabla"><table><thead><tr><th>Margen deseado</th><th>Respuestas</th><th>Tienes</th></tr></thead><tbody>${margenes.map(e => { const n = Extras.muestra(r.sy, e); return `<tr><td>± ${f2(e)}</td><td>${n.toLocaleString('es-ES')}</td><td>${r.n >= n ? '<span class="chip-p si">Suficiente</span>' : `<span class="chip-p no">Faltan ${(n - r.n).toLocaleString('es-ES')}</span>`}</td></tr>`; }).join('')}</tbody></table></div></article></div>
